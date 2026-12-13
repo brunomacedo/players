@@ -1,0 +1,209 @@
+/*
+ * Estilos únicos do player. Compatíveis com Chromium 63+ (Tizen 5 / webOS 5):
+ * sem flex `gap`, sem `inset`, sem `aspect-ratio`, sem container queries.
+ * Cores vêm de variáveis definidas pelo tema (theme.ts).
+ */
+.pl-root {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  background: var(--pl-bg, #000);
+  color: var(--pl-text, #fff);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+}
+
+@media (min-width: 1280px) {
+  .pl-root {
+    font-size: 20px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .pl-root {
+    font-size: 28px;
+  }
+}
+
+.pl-root video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+}
+
+.pl-ui,
+.pl-overlay,
+.pl-ad-container {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.pl-overlay--controls {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0) 40%);
+}
+
+.pl-logo {
+  position: absolute;
+  top: 1.5em;
+  right: 2em;
+  max-height: 2.5em;
+  max-width: 8em;
+  opacity: 0.85;
+}
+
+/* Classificação indicativa: canto superior esquerdo. */
+.pl-age-rating {
+  position: absolute;
+  top: 1.5em;
+  left: 2em;
+  display: flex;
+  align-items: center;
+  max-width: 60%;
+}
+
+.pl-age-rating__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.2em;
+  height: 2.2em;
+  border-radius: 0.3em;
+  font-weight: 700;
+  font-size: 1.3em;
+  color: #fff;
+}
+
+.pl-age-rating__descriptors {
+  margin-left: 0.75em;
+  font-size: 1em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.pl-ad-label {
+  position: absolute;
+  top: 1.5em;
+  left: 2em;
+  padding: 0.25em 0.75em;
+  border-radius: 0.25em;
+  background: rgba(0, 0, 0, 0.6);
+  font-size: 0.9em;
+}
+
+.pl-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3em;
+  height: 3em;
+  margin: -1.5em 0 0 -1.5em;
+  border: 0.3em solid rgba(255, 255, 255, 0.25);
+  border-top-color: var(--pl-primary);
+  border-radius: 50%;
+  animation: pl-spin 0.9s linear infinite;
+}
+
+@keyframes pl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pl-error {
+  position: absolute;
+  top: 50%;
+  left: 10%;
+  right: 10%;
+  transform: translateY(-50%);
+  text-align: center;
+  font-size: 1.2em;
+}
+
+.pl-error__code {
+  display: block;
+  margin-top: 0.5em;
+  opacity: 0.6;
+  font-size: 0.7em;
+}
+
+/* Controles: faixa inferior. */
+.pl-controls {
+  position: absolute;
+  left: 2em;
+  right: 2em;
+  bottom: 1.5em;
+}
+
+.pl-seekbar {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1em;
+}
+
+.pl-time {
+  min-width: 4em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.pl-seekbar__track {
+  position: relative;
+  flex: 1;
+  height: 0.35em;
+  margin: 0 0.75em;
+  border-radius: 0.2em;
+  background: rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  transition: height 0.15s;
+}
+
+.pl-seekbar__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--pl-primary);
+}
+
+.pl-seekbar__track.is-focused {
+  height: 0.6em;
+  box-shadow: 0 0 0 0.15em var(--pl-text);
+}
+
+.pl-live-badge {
+  padding: 0.2em 0.6em;
+  border-radius: 0.2em;
+  background: var(--pl-primary);
+  font-weight: 700;
+  font-size: 0.85em;
+}
+
+.pl-controls__buttons {
+  display: flex;
+  justify-content: center;
+}
+
+.pl-button {
+  width: 2.75em;
+  height: 2.75em;
+  margin: 0 0.5em;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--pl-text);
+  font-size: 1em;
+  cursor: pointer;
+  outline: none;
+  transition:
+    transform 0.15s,
+    background-color 0.15s;
+}
+
+.pl-button.is-focused {
+  background: var(--pl-primary);
+  transform: scale(1.12);
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@players/engine-bitmovin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Adapter de engine para Bitmovin Player (STUB: ainda não implementado).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@players/config": "workspace:*",
+    "@players/core": "workspace:*"
+  }
+}

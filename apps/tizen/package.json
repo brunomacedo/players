@@ -1,0 +1,9 @@
+{
+  "name": "@players/app-tizen",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shell Samsung Tizen: manifesto + build web. Gere o .wgt com o Tizen CLI.",
+  "scripts": {
+    "package": "node ../../scripts/package-shell.mjs tizen"
+  }
+}

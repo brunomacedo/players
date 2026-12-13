@@ -1,0 +1,23 @@
+{
+  "name": "@players/player",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ponto de entrada único: junta config, core, engine, plugins e UI. É o que os shells de plataforma importam.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@players/config": "workspace:*",
+    "@players/core": "workspace:*",
+    "@players/engine-avplay": "workspace:*",
+    "@players/engine-bitmovin": "workspace:*",
+    "@players/engine-hlsjs": "workspace:*",
+    "@players/engine-shaka": "workspace:*",
+    "@players/navigation": "workspace:*",
+    "@players/ui": "workspace:*"
+  }
+}

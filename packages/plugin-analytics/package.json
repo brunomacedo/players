@@ -1,0 +1,16 @@
+{
+  "name": "@players/plugin-analytics",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plugin de analytics agnóstico: normaliza eventos do player e entrega para um 'sink' do cliente.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@players/core": "workspace:*"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@players/navigation",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Navegação D-PAD headless: mapa de teclas por plataforma e grade de foco declarativa.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

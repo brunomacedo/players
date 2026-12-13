@@ -1,0 +1,11 @@
+{
+  "id": "com.example.players",
+  "version": "0.1.0",
+  "vendor": "Players",
+  "type": "web",
+  "main": "index.html",
+  "title": "Players",
+  "icon": "icon.png",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true
+}

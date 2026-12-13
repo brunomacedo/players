@@ -1,0 +1,16 @@
+{
+  "name": "@players/config",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Schemas (zod) e tipos da configuração do player e do conteúdo.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}
