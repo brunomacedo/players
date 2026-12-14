@@ -20,6 +20,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build:tv
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node --test apps/web/e2e/preview.e2e.mjs
 
   android:
     runs-on: ubuntu-latest

@@ -38,6 +38,7 @@ packages/          SDK web (TypeScript):
   player/          Ponto de entrada: createPlayer(container, options). Junta tudo.
 apps/
   web/             App Vite. Seu dist/ é o MESMO bundle usado pelas TVs.
+                   preview.html = preview com vídeo local (fixtures/), usado pelo e2e (e2e/).
   tizen/ webos/    Shells finos: só manifesto + cópia do build web.
 sdks/android/      SDK Android (Kotlin, Gradle):
   spec/            Interpretador Kotlin da spec + runner de conformidade (JVM puro).
@@ -99,11 +100,12 @@ pnpm build        # build web (apps/web/dist)
 pnpm build:tv     # build web + copia para os shells de TV
 pnpm changeset    # registra a mudança para o próximo release
 pnpm android:test # conformidade no SDK Android (só precisa de JDK 17+)
+pnpm e2e          # build + teste no navegador real (apps/web/preview.html)
 ```
 
 ## Definição de pronto
 
-1. `pnpm check` passa (inclui os testes de conformidade e a integridade da spec).
+1. `pnpm check`, `pnpm android:test` e `pnpm e2e` passam. A CI roda os três e compila o SDK Android.
 2. Mudança de comportamento tem changeset (`pnpm changeset`).
 3. Docs em `docs/` atualizadas se mudou config, arquitetura ou navegação.
 4. Nenhuma regra nova em shell de plataforma.

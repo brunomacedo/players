@@ -151,10 +151,14 @@ export function PlayerView({ player, config, bindKeys, onExit }: PlayerViewProps
   };
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: mouse só revela os controles; D-PAD vem de mount.tsx.
+    // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: mouse/toque só revelam os controles; D-PAD vem de mount.tsx.
     <div
       class={`pl-overlay${showControls ? ' pl-overlay--controls' : ''}`}
       onMouseMove={() => run([{ type: 'showControls' }])}
+      onClick={(event) => {
+        // Toque/clique na área livre (fora dos controles) revela os controles.
+        if (event.target === event.currentTarget) run([{ type: 'showControls' }]);
+      }}
     >
       {visibleOverlays.has('logo') && <img class="pl-logo" src={config.theme.logoUrl} alt="" />}
       {visibleOverlays.has('ageRating') && snapshot.content?.ageRating && (
