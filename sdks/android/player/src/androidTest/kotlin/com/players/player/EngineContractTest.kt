@@ -1,6 +1,5 @@
 package com.players.player
 
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.players.spec.Rules
 import com.players.spec.Spec
@@ -19,6 +18,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.junit.runners.Parameterized
 import java.util.Collections
 import java.util.UUID
 
@@ -26,14 +26,21 @@ import java.util.UUID
  * Contrato de engine (spec/conformance/engine.json) com a Media3Engine num aparelho/emulador.
  * Mesmos casos do SDK web (apps/web/e2e/contract.e2e.mjs). Mídia: spec/fixtures (assets).
  */
-@RunWith(AndroidJUnit4::class)
-class EngineContractTest {
+@RunWith(Parameterized::class)
+class EngineContractTest(private val caseName: String) {
+    companion object {
+        private val file by lazy {
+            val assets = InstrumentationRegistry.getInstrumentation().context.assets
+            Json.parseToJsonElement(assets.open("conformance/engine.json").bufferedReader().use { it.readText() }).jsonObject
+        }
+
+        @JvmStatic
+        @Parameterized.Parameters(name = "{0}")
+        fun cases(): List<String> = file["cases"]!!.jsonArray.map { it.jsonObject["name"]!!.jsonPrimitive.content }
+    }
+
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
-    private val testAssets = instrumentation.context.assets
-    private val file = Json.parseToJsonElement(
-        testAssets.open("conformance/engine.json").bufferedReader().use { it.readText() },
-    ).jsonObject
     private val spec = Spec.fromResources()
     private val timeoutMs = file["timeoutSeconds"]!!.jsonPrimitive.int * 1000L
 
@@ -44,16 +51,12 @@ class EngineContractTest {
         }
     }
 
+    /** Media3 declara todos os formatos e o ClearKey: nenhum caso é pulado no Android. */
     @Test
-    fun todosOsCasos() {
-        val results = file["cases"]!!.jsonArray.map { it.jsonObject }.map { c ->
-            val name = c["name"]!!.jsonPrimitive.content
-            name to runCatching { runCase(c) }.fold({ it }, { "falhou: ${it.message}" })
-        }
-        val report = results.joinToString("\n") { (name, r) -> "$r  $name" }
-        println(report)
-        // Media3 declara todos os formatos e o ClearKey: nenhum caso pode ser pulado.
-        assertTrue("contrato:\n$report", results.all { it.second == "passou" })
+    fun contrato() {
+        val c = file["cases"]!!.jsonArray.map { it.jsonObject }.first { it["name"]!!.jsonPrimitive.content == caseName }
+        val result = runCase(c)
+        assertTrue("$caseName: $result", result == "passou")
     }
 
     private fun onMain(block: () -> Unit) = instrumentation.runOnMainSync(block)
@@ -61,10 +64,12 @@ class EngineContractTest {
     private fun waitFor(what: String, test: () -> Boolean) {
         val start = System.currentTimeMillis()
         while (!test()) {
-            if (System.currentTimeMillis() - start > timeoutMs) error("timeout esperando $what")
+            if (System.currentTimeMillis() - start > timeoutMs) error("timeout esperando $what; snapshot ${lastSnapshot()}")
             Thread.sleep(50)
         }
     }
+
+    private var lastSnapshot: () -> String = { "" }
 
     private fun runCase(c: JsonObject): String {
         val content = file["contents"]!!.jsonObject[c["content"]!!.jsonPrimitive.content]!!.jsonObject
@@ -75,6 +80,10 @@ class EngineContractTest {
             engine = Media3Engine(context)
             controller = PlayerController(spec, Json.parseToJsonElement("""{ "autoplay": false }"""), engine)
             controller.addEventListener { events += it }
+        }
+        lastSnapshot = {
+            val s = controller.snapshot.value
+            "state=${s["state"]} errorCode=${s["errorCode"]} t=${s["currentTime"]} eventos=${synchronized(events) { events.map { it["type"]?.jsonPrimitive?.content }.takeLast(12) }}"
         }
         try {
             for (step in c["steps"]!!.jsonArray.map { it.jsonObject }) {
