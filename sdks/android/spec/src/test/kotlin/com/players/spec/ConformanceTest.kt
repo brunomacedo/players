@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -26,6 +27,7 @@ class ConformanceTest {
     private val machine = Machine(spec)
     private val input = Input(spec, machine)
     private val parser = ConfigParser(spec)
+    private val uiReducer = UiReducer(spec, input)
 
     private fun read(name: String) = Json.parseToJsonElement(specDir.resolve("conformance/$name").readText()).jsonObject
     private fun cases(name: String) = read(name)["cases"]!!.jsonArray.map { it.jsonObject }
@@ -66,6 +68,45 @@ class ConformanceTest {
                 )
                 val commands = input.decide(given["key"]!!.jsonPrimitive.content, ui)
                 assertJson(c["expect"]!!, JsonArray(commands), "commands")
+            }
+        }
+    }
+
+    @TestFactory
+    fun uiReducer(): List<DynamicTest> {
+        val file = read("ui-reducer.json")
+        val base = file["base"]!!.jsonObject
+        return file["cases"]!!.jsonArray.map { it.jsonObject }.map { c ->
+            DynamicTest.dynamicTest(c.name()) {
+                val given = c["given"]?.jsonObject ?: JsonObject(emptyMap())
+                val config = parser.parsePlayerConfig(given["config"])
+                var snapshot = JsonObject(
+                    spec.initialSnapshot + base["snapshot"]!!.jsonObject + (given["snapshot"]?.jsonObject ?: emptyMap()),
+                )
+                val start = JsonObject(base["state"]!!.jsonObject + (given["state"]?.jsonObject ?: emptyMap()))
+                var state = UiReducerState(start["controlsVisible"].asBoolean, start["focused"].asString, start["forceVisible"].asBoolean)
+                val effects = mutableListOf<JsonElement>()
+                if (given["init"].asBoolean) {
+                    val result = uiReducer.init(snapshot, config)
+                    state = result.state
+                    effects += result.effects
+                }
+                for (step in c["steps"]!!.jsonArray.map { it.jsonObject }) {
+                    snapshot = JsonObject(snapshot + (step["snapshot"]?.jsonObject ?: emptyMap()))
+                    val result = uiReducer.reduce(state, step["event"]!!.jsonObject, snapshot, config)
+                    state = result.state
+                    effects += result.effects
+                }
+                val expect = c["expect"]!!.jsonObject
+                val actual = JsonObject(
+                    mapOf(
+                        "controlsVisible" to JsonPrimitive(state.controlsVisible),
+                        "focused" to (state.focused?.let(::JsonPrimitive) ?: JsonNull),
+                        "forceVisible" to JsonPrimitive(state.forceVisible),
+                    ),
+                )
+                expect["state"]?.let { assertPartial(it, actual, "state") }
+                expect["effects"]?.let { assertJson(it, JsonArray(effects), "effects") }
             }
         }
     }
@@ -179,7 +220,7 @@ class ConformanceTest {
     fun todosOsArquivosTemRunner() {
         val files = specDir.resolve("conformance").list()!!.sorted()
         assertEquals(
-            listOf("config.json", "drm.json", "engine.json", "focus.json", "input.json", "keys.json", "reducer.json", "scene.json", "ui.json"),
+            listOf("config.json", "drm.json", "engine.json", "focus.json", "input.json", "keys.json", "reducer.json", "scene.json", "ui-reducer.json", "ui.json"),
             files,
         )
     }

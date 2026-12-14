@@ -10,9 +10,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -24,27 +24,26 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.ui.PlayerView
-import com.players.spec.FocusGrid
 import com.players.spec.Input
 import com.players.spec.Keys
-import com.players.spec.Rules
 import com.players.spec.Scenes
+import com.players.spec.UiReducer
 import com.players.spec.UiState
 import com.players.spec.Views
 import com.players.spec.asDouble
 import com.players.spec.asString
 import com.players.spec.at
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 
 /**
- * Player nativo (Compose). O que aparece vem de Views (spec/layout.json), onde e como vem de
- * Scenes (spec/theme.json) e as teclas de Input (spec/keys.json + spec/input.json): as mesmas
- * funções do SDK web, testadas pelos mesmos casos de spec/conformance. Esta tela só guarda
- * estado de UI, executa comandos e desenha a cena (PlayerScene).
+ * Renderizador Android (Compose). Estado de controles e foco vem do UiReducer
+ * (spec/README.md#estado-da-ui), o que aparece de Views e onde e como de Scenes: as mesmas
+ * funções do SDK web, testadas pelos mesmos casos de spec/conformance. Esta tela só guarda o
+ * estado, executa os efeitos (timer e comandos do player) e desenha a cena (PlayerScene).
  */
 @Composable
 fun PlayerScreen(controller: PlayerController, engine: Media3Engine, onExit: () -> Unit) {
@@ -54,50 +53,47 @@ fun PlayerScreen(controller: PlayerController, engine: Media3Engine, onExit: () 
     val keys = remember { Keys(spec) }
     val views = remember { Views(spec, input) }
     val scenes = remember { Scenes(spec) }
+    val reducer = remember { UiReducer(spec, input) }
     val snapshot by controller.snapshot.collectAsState()
-    var controlsVisible by remember { mutableStateOf(true) }
-    var interaction by remember { mutableIntStateOf(0) }
-    var focused by remember { mutableStateOf<String?>(spec.initialFocus) }
+    val scope = rememberCoroutineScope()
+    val init = remember { reducer.init(controller.snapshot.value, config) }
+    var ui by remember { mutableStateOf(init.state) }
+    var hideJob by remember { mutableStateOf<Job?>(null) }
 
-    val ui = UiState(snapshot, config, controlsVisible, focused)
-    val ctx = input.context(ui)
-    val grid = remember(ctx) {
-        FocusGrid(spec.rows, { id ->
-            val control = spec.control(id)
-            control != null && Rules.evaluate(control["visible"], ctx) && Rules.evaluate(control["enabled"], ctx)
-        }, focused)
-    }
-    LaunchedEffect(grid) { focused = grid.ensureValid() }
-
-    val visibility = spec.layout["controlsVisibility"]!!.jsonObject
-    val forceVisible = Rules.evaluate(visibility["forceVisibleWhen"], ctx)
-    val hideAfter = Rules.resolve(visibility["autoHideAfterSeconds"], ctx).asDouble ?: 5.0
-    LaunchedEffect(forceVisible, interaction) {
-        if (forceVisible) {
-            controlsVisible = true
-        } else {
-            delay((hideAfter * 1000).toLong())
-            controlsVisible = false
-        }
-    }
-
-    fun run(commands: List<JsonObject>) {
-        for (command in commands) {
-            when (command["type"]?.asString) {
-                "showControls" -> { controlsVisible = true; interaction++ }
-                "hideControls" -> controlsVisible = false
+    lateinit var dispatch: (JsonObject) -> Unit
+    fun execute(effects: List<JsonObject>) {
+        for (effect in effects) {
+            when (effect["type"]?.asString) {
+                "startTimer" -> {
+                    hideJob?.cancel()
+                    val seconds = effect["seconds"].asDouble ?: 0.0
+                    val timer = effect["timer"]!!
+                    hideJob = scope.launch {
+                        delay((seconds * 1000).toLong())
+                        dispatch(JsonObject(mapOf("type" to JsonPrimitive("timer"), "timer" to timer)))
+                    }
+                }
+                "cancelTimer" -> hideJob?.cancel()
                 "togglePlay" -> controller.togglePlay()
                 "play" -> controller.play()
                 "pause" -> controller.pause()
-                "seekBy" -> controller.seekBy(
-                    (command["steps"].asDouble ?: 0.0) * (config["seekStepSeconds"].asDouble ?: 10.0),
-                )
-                "moveFocus" -> { grid.move(command["direction"]!!.jsonPrimitive.content); focused = grid.current }
+                "seekBy" -> controller.seekBy(effect["seconds"].asDouble ?: 0.0)
+                "seek" -> controller.seek(effect["seconds"].asDouble ?: 0.0)
                 "exit" -> onExit()
             }
         }
     }
-    val showControls = JsonObject(mapOf("type" to JsonPrimitive("showControls")))
+    dispatch = { event ->
+        val result = reducer.reduce(ui, event, controller.snapshot.value, config)
+        ui = result.state
+        execute(result.effects)
+    }
+    fun uiEvent(type: String, vararg fields: Pair<String, String>) =
+        JsonObject(mapOf("type" to JsonPrimitive(type)) + fields.map { (k, v) -> k to JsonPrimitive(v) })
+
+    LaunchedEffect(Unit) { execute(init.effects) }
+    // O snapshot mudou: a spec decide se os controles ficam fixos e se o foco ainda é válido.
+    LaunchedEffect(snapshot) { dispatch(uiEvent("sync")) }
 
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
@@ -112,11 +108,11 @@ fun PlayerScreen(controller: PlayerController, engine: Media3Engine, onExit: () 
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 val name = KeyEvent.keyCodeToString(event.nativeKeyEvent.keyCode)
                 val key = keys.fromAndroid(name) ?: return@onPreviewKeyEvent false
-                run(input.decide(key, UiState(controller.snapshot.value, config, controlsVisible, grid.current)))
+                dispatch(uiEvent("key", "key" to key))
                 true
             }
             // Toque na área livre só revela os controles (como o clique no SDK web).
-            .pointerInput(Unit) { detectTapGestures { run(listOf(showControls)) } },
+            .pointerInput(Unit) { detectTapGestures { dispatch(uiEvent("reveal")) } },
     ) {
         val density = LocalDensity.current
         val heightPx = with(density) { maxHeight.toPx() }
@@ -128,21 +124,16 @@ fun PlayerScreen(controller: PlayerController, engine: Media3Engine, onExit: () 
             modifier = Modifier.fillMaxSize(),
         )
 
-        val view = views.build(ui, controller.content)
+        val view = views.build(UiState(snapshot, config, ui.controlsVisible, ui.focused), controller.content)
         val items = scenes.build(view, config, (widthPx / scale).toDouble())
         PlayerScene(
             items = items,
             scale = scale,
             spec = spec,
             modifier = Modifier.fillMaxSize(),
-            onActivate = { id ->
-                if (grid.focus(id)) focused = id
-                run(listOf(showControls) + input.activate(id, ctx))
-            },
+            onActivate = { id -> dispatch(uiEvent("activate", "id" to id)) },
             onSeek = { fraction ->
-                run(listOf(showControls))
-                val duration = snapshot["duration"].asDouble ?: 0.0
-                if (duration > 0) controller.seek(fraction * duration)
+                dispatch(JsonObject(mapOf("type" to JsonPrimitive("seekTo"), "fraction" to JsonPrimitive(fraction))))
             },
         )
     }

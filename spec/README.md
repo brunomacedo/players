@@ -72,6 +72,16 @@ Os valores derivados são recalculados a cada avaliação. Quem chama envia, no 
 - Cima/baixo: próxima linha com itens habilitados; a coluna é `round(proporção * (n - 1))`, com proporção `col / (len - 1)` da linha atual, ou `0.5` se a linha atual tem 1 item.
 - Foco atual inválido: vai para o primeiro item habilitado, linha a linha.
 
+## Estado da UI
+
+Controles e foco são uma função pura igual em todos os SDKs: `initUi` e `reduceUi` no web (`packages/spec/src/ui-reducer.ts`), `UiReducer` no Android. Casos em `conformance/ui-reducer.json`. O renderizador só guarda o estado `{ controlsVisible, focused, forceVisible }`, executa os efeitos e desenha.
+
+- Eventos: `key { key }` (passa por `input.json`), `activate { id }` (OK/clique num controle), `focus { id }` (ponteiro sobre um controle), `reveal` (mouse/toque na área livre), `seekTo { fraction }` (clique no seekbar), `timer { timer }` e `sync` (o snapshot do player mudou).
+- Efeitos: `startTimer`/`cancelTimer` do timer `hideControls` e comandos do player já em segundos: `togglePlay`, `play`, `pause`, `seekBy { seconds }`, `seek { seconds }`, `exit`.
+- `showControls` mostra e agenda o timer (`layout.json#controlsVisibility.autoHideAfterSeconds`), a não ser que `forceVisibleWhen` seja verdadeiro. Quando o timer dispara, esconde só se `forceVisibleWhen` continuar falso. `hideControls` esconde e cancela o timer.
+- Depois de todo evento: o foco vai para um controle habilitado (grade de foco) e, se `forceVisibleWhen` passou a valer, os controles aparecem e o timer é cancelado; se deixou de valer, o timer é agendado.
+- Controle desabilitado não recebe foco nem executa `activate` (o clique só mostra os controles).
+
 ## Tamanhos
 
 `theme.json#sizes` está em pixels de uma tela de 1080 de altura. Cada SDK multiplica por `alturaDoPlayer / 1080`, então o player tem a mesma proporção em qualquer tela.

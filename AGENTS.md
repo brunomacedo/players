@@ -28,12 +28,14 @@ spec/              FONTE DA VERDADE (JSON). Leia spec/README.md.
   conformance/     Casos de teste compartilhados por todos os SDKs.
   fixtures/        Mídias de teste (MP4, HLS, DASH+ClearKey) do contrato de engine.
 packages/          SDK web (TypeScript):
-  spec/            Interpretador TS da spec: condições, estados, entrada, view e cena (lista de desenho).
+  spec/            Interpretador TS da spec: condições, estados, entrada, grade de foco, estado da UI
+                   (ui-reducer), view e cena (lista de desenho).
   config/          Espelho zod de spec/config.schema.json (paridade testada).
   core/            Headless: executa a máquina de estados da spec, timers, contrato de engine, plugins.
-  navigation/      Teclas (spec/keys.json) e algoritmo da grade de foco.
+  navigation/      Teclas do DOM (spec/keys.json -> NavKey). A grade de foco mora em packages/spec.
   renderer-web/    Renderizador WEB (Preact), par do PlayerScreen/PlayerScene do Android. NÃO é UI
-                   compartilhada: só desenha a lista de desenho (Scene.tsx). Sem regra, posição, tamanho ou cor própria.
+                   compartilhada: guarda o estado de reduceUi, executa efeitos e desenha a lista de desenho (Scene.tsx).
+                   Sem regra, posição, tamanho ou cor própria.
   engine-shaka/    Adapter Shaka Player (padrão).
   engine-hlsjs/    Adapter hls.js.
   engine-bitmovin/ STUB.
@@ -77,6 +79,7 @@ tudo  <-  player  <-  apps/*
 | Nova regra de reprodução                   | `spec/state-machine.json` + `spec/conformance/reducer.json`                                                                        |
 | Nova regra de tecla/D-PAD                  | `spec/input.json` + `spec/conformance/input.json`                                                                                  |
 | Novo botão nos controles                   | `spec/layout.json` (rows + controls) + texto em `spec/strings/*` + ícone em `spec/icons.json` + caso em `spec/conformance/ui.json` |
+| Mostrar/esconder controles, foco, timer    | `spec/layout.json#controlsVisibility` + `reduceUi` (TS) **e** `UiReducer` (Kotlin) + `spec/conformance/ui-reducer.json`            |
 | Tamanho, cor fixa, duração, fonte          | `spec/theme.json`                                                                                                                  |
 | Posição/arranjo de um item na tela         | `buildScene` (`packages/spec/src/scene.ts`) **e** `Scenes` (Kotlin) + `spec/conformance/scene.json`                                |
 | Texto da UI                                | `spec/strings/*.json` (pt-BR é padrão e fallback)                                                                                  |
@@ -88,7 +91,7 @@ tudo  <-  player  <-  apps/*
 ## Convenções
 
 - TypeScript estrito. Sem `any`; use `unknown` e valide.
-- Arquivos pequenos, uma responsabilidade. Funções puras sempre que possível (reducer, `decideInput`, `focus-grid`) — são elas que levam os testes.
+- Arquivos pequenos, uma responsabilidade. Funções puras sempre que possível (reducer, `decideInput`, `focus-grid`, `reduceUi`) — são elas que levam os testes.
 - Nenhum valor de regra (estado, tecla, tamanho, texto, cor da classificação) escrito em código de SDK: leia da spec.
 - No SDK web, tipos de config vêm do zod (`z.infer`), que espelha `spec/config.schema.json`; a paridade é testada.
 - Pacotes internos exportam `src/index.ts` direto (sem build por pacote). Quem compila é o Vite do `apps/web`.

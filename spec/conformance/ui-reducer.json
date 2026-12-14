@@ -1,0 +1,618 @@
+{
+  "description": "Estado da UI (controles e foco): initUi/reduceUi. base.snapshot é aplicado sobre o initial da máquina; given.snapshot e cada steps[].snapshot são aplicados por cima, em ordem. Estado inicial = base.state + given.state, ou initUi quando given.init. config = defaults + given.config. expect.effects = todos os efeitos, em ordem (inclusive os do initUi). expect.state é comparado só nas chaves presentes.",
+  "base": {
+    "snapshot": {
+      "state": "playing",
+      "duration": 100,
+      "currentTime": 50
+    },
+    "state": {
+      "controlsVisible": true,
+      "focused": "playPause",
+      "forceVisible": false
+    }
+  },
+  "cases": [
+    {
+      "name": "início tocando: controles visíveis e timer de esconder",
+      "given": {
+        "init": true
+      },
+      "steps": [],
+      "expect": {
+        "state": {
+          "controlsVisible": true,
+          "focused": "playPause",
+          "forceVisible": false
+        },
+        "effects": [
+          {
+            "type": "startTimer",
+            "timer": "hideControls",
+            "seconds": 5
+          }
+        ]
+      }
+    },
+    {
+      "name": "início pausado: controles fixos, sem timer",
+      "given": {
+        "init": true,
+        "snapshot": {
+          "state": "paused"
+        }
+      },
+      "steps": [],
+      "expect": {
+        "state": {
+          "controlsVisible": true,
+          "focused": "playPause",
+          "forceVisible": true
+        },
+        "effects": []
+      }
+    },
+    {
+      "name": "timer usa config.controlsHideAfterSeconds",
+      "given": {
+        "init": true,
+        "config": {
+          "controlsHideAfterSeconds": 8
+        }
+      },
+      "steps": [],
+      "expect": {
+        "effects": [
+          {
+            "type": "startTimer",
+            "timer": "hideControls",
+            "seconds": 8
+          }
+        ]
+      }
+    },
+    {
+      "name": "timer esconde os controles tocando",
+      "steps": [
+        {
+          "event": {
+            "type": "timer",
+            "timer": "hideControls"
+          }
+        }
+      ],
+      "expect": {
+        "state": {
+          "controlsVisible": false,
+          "focused": "playPause",
+          "forceVisible": false
+        },
+        "effects": []
+      }
+    },
+    {
+      "name": "timer não esconde pausado",
+      "given": {
+        "snapshot": {
+          "state": "paused"
+        },
+        "state": {
+          "forceVisible": true
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "timer",
+            "timer": "hideControls"
+          }
+        }
+      ],
+      "expect": {
+        "state": {
+          "controlsVisible": true,
+          "focused": "playPause",
+          "forceVisible": true
+        },
+        "effects": []
+      }
+    },
+    {
+      "name": "seta com controles escondidos só mostra e reinicia o timer",
+      "given": {
+        "state": {
+          "controlsVisible": false
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "key",
+            "key": "left"
+          }
+        }
+      ],
+      "expect": {
+        "state": {
+          "controlsVisible": true,
+          "focused": "playPause",
+          "forceVisible": false
+        },
+        "effects": [
+          {
+            "type": "startTimer",
+            "timer": "hideControls",
+            "seconds": 5
+          }
+        ]
+      }
+    },
+    {
+      "name": "seta move o foco",
+      "steps": [
+        {
+          "event": {
+            "type": "key",
+            "key": "up"
+          }
+        },
+        {
+          "event": {
+            "type": "key",
+            "key": "down"
+          }
+        },
+        {
+          "event": {
+            "type": "key",
+            "key": "right"
+          }
+        }
+      ],
+      "expect": {
+        "state": {
+          "controlsVisible": true,
+          "focused": "forward",
+          "forceVisible": false
+        },
+        "effects": [
+          {
+            "type": "startTimer",
+            "timer": "hideControls",
+            "seconds": 5
+          },
+          {
+            "type": "startTimer",
+            "timer": "hideControls",
+            "seconds": 5
+          },
+          {
+            "type": "startTimer",
+            "timer": "hideControls",
+            "seconds": 5
+          }
+        ]
+      }
+    },
+    {
+      "name": "play/pause alterna e mostra",
+      "steps": [
+        {
+          "event": {
+            "type": "key",
+            "key": "playPause"
+          }
+        }
+      ],
+      "expect": {
+        "state": {
+          "controlsVisible": true,
+          "focused": "playPause",
+          "forceVisible": false
+        },
+        "effects": [
+          {
+            "type": "startTimer",
+            "timer": "hideControls",
+            "seconds": 5
+          },
+          {
+            "type": "togglePlay"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OK executa o controle focado",
+      "given": {
+        "state": {
+          "focused": "rewind"
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "key",
+            "key": "enter"
+          }
+        }
+      ],
+      "expect": {
+        "state": {
+          "controlsVisible": true,
+          "focused": "rewind",
+          "forceVisible": false
+        },
+        "effects": [
+          {
+            "type": "startTimer",
+            "timer": "hideControls",
+            "seconds": 5
+          },
+          {
+            "type": "seekBy",
+            "seconds": -10
+          }
+        ]
+      }
+    },
+    {
+      "name": "seekBy usa config.seekStepSeconds",
+      "given": {
+        "config": {
+          "seekStepSeconds": 30
+        },
+        "state": {
+          "focused": "seekbar"
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "key",
+            "key": "right"
+          }
+        }
+      ],
+      "expect": {
+        "state": {
+          "controlsVisible": true,
+          "focused": "seekbar",
+          "forceVisible": false
+        },
+        "effects": [
+          {
+            "type": "startTimer",
+            "timer": "hideControls",
+            "seconds": 5
+          },
+          {
+            "type": "seekBy",
+            "seconds": 30
+          }
+        ]
+      }
+    },
+    {
+      "name": "voltar tocando esconde e cancela o timer",
+      "steps": [
+        {
+          "event": {
+            "type": "key",
+            "key": "back"
+          }
+        }
+      ],
+      "expect": {
+        "state": {
+          "controlsVisible": false,
+          "focused": "playPause",
+          "forceVisible": false
+        },
+        "effects": [
+          {
+            "type": "cancelTimer",
+            "timer": "hideControls"
+          }
+        ]
+      }
+    },
+    {
+      "name": "voltar com controles escondidos sai",
+      "given": {
+        "state": {
+          "controlsVisible": false
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "key",
+            "key": "back"
+          }
+        }
+      ],
+      "expect": {
+        "state": {
+          "controlsVisible": false,
+          "focused": "playPause",
+          "forceVisible": false
+        },
+        "effects": [
+          {
+            "type": "exit"
+          }
+        ]
+      }
+    },
+    {
+      "name": "clique num controle foca e executa",
+      "steps": [
+        {
+          "event": {
+            "type": "activate",
+            "id": "forward"
+          }
+        }
+      ],
+      "expect": {
+        "state": {
+          "controlsVisible": true,
+          "focused": "forward",
+          "forceVisible": false
+        },
+        "effects": [
+          {
+            "type": "startTimer",
+            "timer": "hideControls",
+            "seconds": 5
+          },
+          {
+            "type": "seekBy",
+            "seconds": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "clique num controle desabilitado só mostra",
+      "given": {
+        "snapshot": {
+          "live": true
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "activate",
+            "id": "forward"
+          }
+        }
+      ],
+      "expect": {
+        "state": {
+          "controlsVisible": true,
+          "focused": "playPause",
+          "forceVisible": false
+        },
+        "effects": [
+          {
+            "type": "startTimer",
+            "timer": "hideControls",
+            "seconds": 5
+          }
+        ]
+      }
+    },
+    {
+      "name": "ponteiro sobre um controle só foca",
+      "steps": [
+        {
+          "event": {
+            "type": "focus",
+            "id": "rewind"
+          }
+        }
+      ],
+      "expect": {
+        "state": {
+          "controlsVisible": true,
+          "focused": "rewind",
+          "forceVisible": false
+        },
+        "effects": []
+      }
+    },
+    {
+      "name": "ponteiro sobre controle desabilitado não muda o foco",
+      "given": {
+        "snapshot": {
+          "live": true
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "focus",
+            "id": "rewind"
+          }
+        }
+      ],
+      "expect": {
+        "state": {
+          "controlsVisible": true,
+          "focused": "playPause",
+          "forceVisible": false
+        },
+        "effects": []
+      }
+    },
+    {
+      "name": "mouse/toque revela sem timer quando pausado",
+      "given": {
+        "snapshot": {
+          "state": "paused"
+        },
+        "state": {
+          "forceVisible": true
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "reveal"
+          }
+        }
+      ],
+      "expect": {
+        "state": {
+          "controlsVisible": true,
+          "focused": "playPause",
+          "forceVisible": true
+        },
+        "effects": []
+      }
+    },
+    {
+      "name": "arrastar o seekbar busca pela fração",
+      "steps": [
+        {
+          "event": {
+            "type": "seekTo",
+            "fraction": 0.25
+          }
+        }
+      ],
+      "expect": {
+        "effects": [
+          {
+            "type": "startTimer",
+            "timer": "hideControls",
+            "seconds": 5
+          },
+          {
+            "type": "seek",
+            "seconds": 25
+          }
+        ]
+      }
+    },
+    {
+      "name": "seekbar sem duração não busca",
+      "given": {
+        "snapshot": {
+          "duration": 0
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "seekTo",
+            "fraction": 0.5
+          }
+        }
+      ],
+      "expect": {
+        "effects": [
+          {
+            "type": "startTimer",
+            "timer": "hideControls",
+            "seconds": 5
+          }
+        ]
+      }
+    },
+    {
+      "name": "pausou: controles aparecem e o timer é cancelado",
+      "given": {
+        "state": {
+          "controlsVisible": false
+        }
+      },
+      "steps": [
+        {
+          "snapshot": {
+            "state": "paused"
+          },
+          "event": {
+            "type": "sync"
+          }
+        }
+      ],
+      "expect": {
+        "state": {
+          "controlsVisible": true,
+          "focused": "playPause",
+          "forceVisible": true
+        },
+        "effects": [
+          {
+            "type": "cancelTimer",
+            "timer": "hideControls"
+          }
+        ]
+      }
+    },
+    {
+      "name": "voltou a tocar: agenda esconder",
+      "given": {
+        "snapshot": {
+          "state": "paused"
+        },
+        "state": {
+          "forceVisible": true
+        }
+      },
+      "steps": [
+        {
+          "snapshot": {
+            "state": "playing"
+          },
+          "event": {
+            "type": "sync"
+          }
+        }
+      ],
+      "expect": {
+        "state": {
+          "controlsVisible": true,
+          "focused": "playPause",
+          "forceVisible": false
+        },
+        "effects": [
+          {
+            "type": "startTimer",
+            "timer": "hideControls",
+            "seconds": 5
+          }
+        ]
+      }
+    },
+    {
+      "name": "anúncio começou com foco no seekbar: foco vai para o primeiro habilitado",
+      "given": {
+        "state": {
+          "focused": "seekbar"
+        }
+      },
+      "steps": [
+        {
+          "snapshot": {
+            "adActive": true
+          },
+          "event": {
+            "type": "sync"
+          }
+        }
+      ],
+      "expect": {
+        "state": {
+          "controlsVisible": true,
+          "focused": "playPause",
+          "forceVisible": false
+        },
+        "effects": []
+      }
+    }
+  ]
+}
