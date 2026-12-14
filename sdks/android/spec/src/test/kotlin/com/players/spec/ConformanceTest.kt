@@ -102,11 +102,39 @@ class ConformanceTest {
         }
     }
 
-    /** Arquivo novo em spec/conformance sem runner aqui = teste vermelho (nada passa sem ser testado). */
+    @TestFactory
+    fun drm() = cases("drm.json").map { c ->
+        DynamicTest.dynamicTest(c.name()) {
+            val selected = Drm(spec).select(
+                c["platform"]!!.jsonPrimitive.content,
+                c["configured"]!!.jsonArray.map { it.jsonPrimitive.content },
+                c["supported"]!!.jsonArray.map { it.jsonPrimitive.content },
+            )
+            assertEquals(c["expect"].asString, selected)
+        }
+    }
+
+    @org.junit.jupiter.api.Test
+    fun codigosDeErroDaSpec() {
+        // A engine Media3 (módulo :player) só pode emitir estes códigos.
+        assertEquals(
+            listOf("NETWORK", "DRM", "DECODE", "FORMAT_NOT_SUPPORTED", "ENGINE_NOT_IMPLEMENTED", "UNKNOWN"),
+            spec.engine["errorCodes"]!!.jsonArray.map { it.jsonPrimitive.content },
+        )
+    }
+
+    /**
+     * Arquivo novo em spec/conformance sem runner aqui = teste vermelho (nada passa sem ser testado).
+     * engine.json precisa de mídia e decodificador de verdade: roda no emulador
+     * (sdks/android/player/src/androidTest, job "android-contract" da CI).
+     */
     @org.junit.jupiter.api.Test
     fun todosOsArquivosTemRunner() {
         val files = specDir.resolve("conformance").list()!!.sorted()
-        assertEquals(listOf("config.json", "focus.json", "input.json", "keys.json", "reducer.json"), files)
+        assertEquals(
+            listOf("config.json", "drm.json", "engine.json", "focus.json", "input.json", "keys.json", "reducer.json"),
+            files,
+        )
     }
 
     private fun assertJson(expected: JsonElement, actual: JsonElement, what: String) {

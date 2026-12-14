@@ -19,6 +19,7 @@ class Spec(
     val theme: JsonObject,
     val ageRatings: JsonObject,
     val keys: JsonObject,
+    val engine: JsonObject,
     val strings: Map<String, Map<String, String>>,
 ) {
     val initialSnapshot: JsonObject get() = stateMachine["initial"]!!.jsonObject
@@ -46,6 +47,7 @@ class Spec(
                 theme = obj("theme.json"),
                 ageRatings = obj("age-ratings.json"),
                 keys = obj("keys.json"),
+                engine = obj("engine.json"),
                 strings = LOCALES.associateWith { locale ->
                     obj("strings/$locale.json").mapValues { it.value.jsonPrimitive.content }
                 },

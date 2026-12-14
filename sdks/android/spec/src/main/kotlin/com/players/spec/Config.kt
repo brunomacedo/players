@@ -87,7 +87,7 @@ class ConfigParser(private val spec: Spec) {
             if (value.size < min) issues += "${path.ifEmpty { "(raiz)" }}: precisa de ao menos $min campo(s)"
         }
         node["propertyNames"]?.jsonObject?.let { names ->
-            value.keys.forEach { key -> validate(names, JsonPrimitive(key), "$path$key (nome).", issues) }
+            value.keys.forEach { key -> validateString(resolveNode(names), JsonPrimitive(key), "$path$key (nome)", issues) }
         }
         if (props == null && extra == null) return value
         val out = linkedMapOf<String, JsonElement>()

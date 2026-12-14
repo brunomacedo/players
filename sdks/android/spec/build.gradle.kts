@@ -26,7 +26,8 @@ sourceSets.main {
     resources.srcDir(layout.buildDirectory.dir("generated/spec-resources"))
 }
 val copySpec by tasks.registering(Sync::class) {
-    from(specDir) { exclude("conformance/**", "README.md") }
+    // Mídias de teste (fixtures) ficam fora do AAR: só os testes usam.
+    from(specDir) { exclude("conformance/**", "fixtures/**", "README.md") }
     into(layout.buildDirectory.dir("generated/spec-resources/players-spec"))
 }
 tasks.processResources { dependsOn(copySpec) }
