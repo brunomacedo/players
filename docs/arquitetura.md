@@ -67,6 +67,26 @@ Kotlin, Gradle:
 | `ads`       | desligado | plugin do fornecedor escolhido (veja `anuncios.md`)   |
 | `analytics` | desligado | plugin + sink do cliente                              |
 
+## Contrato de engine
+
+`spec/engine.json` define o que toda engine faz, em qualquer SDK: comandos (`load`, `play`, `pause`,
+`seek`, `setVolume`, `setMuted`, `destroy`), eventos que ela emite (os mesmos da máquina de estados),
+códigos de erro e as regras de DRM. Cada engine declara suas **capacidades** (formatos e DRMs).
+
+`spec/conformance/engine.json` são cenários com mídia de verdade (`spec/fixtures`: MP4, HLS, DASH com
+ClearKey, URLs inexistentes, DRM indisponível). Cada SDK roda cada cenário em toda engine que declara
+o formato e o DRM do conteúdo:
+
+| SDK     | Onde roda                                                 | Engines       |
+| ------- | --------------------------------------------------------- | ------------- |
+| web     | Chromium via Playwright (`apps/web/e2e/contract.e2e.mjs`) | Shaka, hls.js |
+| Android | emulador na CI (`sdks/android/player/src/androidTest`)    | Media3        |
+
+Engine nova (ex.: Bitmovin quando houver licença) = implementar o contrato, declarar capacidades e
+rodar os mesmos cenários. Se não passar, não entra.
+
 ## Erros
 
-Toda engine converte erros nativos para um `code` normalizado (`NETWORK`, `DRM`, `DECODE`, `FORMAT_NOT_SUPPORTED`, `ENGINE_NOT_IMPLEMENTED`, `UNKNOWN`), que vai para `snapshot.errorCode`.
+Toda engine converte erros nativos para um `code` normalizado (`spec/engine.json#errorCodes`:
+`NETWORK`, `DRM`, `DECODE`, `FORMAT_NOT_SUPPORTED`, `ENGINE_NOT_IMPLEMENTED`, `UNKNOWN`), que vai para
+`snapshot.errorCode`.

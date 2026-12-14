@@ -23,7 +23,9 @@ Layout, navegação e regras são iguais em todas as plataformas e saem juntos n
 
 ```
 spec/              FONTE DA VERDADE (JSON). Leia spec/README.md.
+  engine.json      Contrato de engine: comandos, eventos, erros, regras de DRM.
   conformance/     Casos de teste compartilhados por todos os SDKs.
+  fixtures/        Mídias de teste (MP4, HLS, DASH+ClearKey) do contrato de engine.
 packages/          SDK web (TypeScript):
   spec/            Interpretador TS da spec: condições, máquina de estados, regras de entrada.
   config/          Espelho zod de spec/config.schema.json (paridade testada).
@@ -38,7 +40,8 @@ packages/          SDK web (TypeScript):
   player/          Ponto de entrada: createPlayer(container, options). Junta tudo.
 apps/
   web/             App Vite. Seu dist/ é o MESMO bundle usado pelas TVs.
-                   preview.html = preview com vídeo local (fixtures/), usado pelo e2e (e2e/).
+                   preview.html = preview com mídia local (spec/fixtures), usado pelo e2e (e2e/).
+                   contract.html = contrato de engine no navegador (e2e/contract.e2e.mjs).
   tizen/ webos/    Shells finos: só manifesto + cópia do build web.
 sdks/android/      SDK Android (Kotlin, Gradle):
   spec/            Interpretador Kotlin da spec + runner de conformidade (JVM puro).
@@ -72,6 +75,7 @@ tudo  <-  player  <-  apps/*
 | Novo botão nos controles                   | `spec/layout.json` (rows + controls) + texto em `spec/strings/*` + ícone em `packages/ui/src/icons.ts`           |
 | Tamanho, cor fixa, duração                 | `spec/theme.json`                                                                                                |
 | Texto da UI                                | `spec/strings/*.json` (pt-BR é padrão e fallback)                                                                |
+| Regra de DRM / evento de engine            | `spec/engine.json` + `spec/conformance/drm.json` ou `engine.json` + `docs/drm.md`                                |
 | Novo keyCode de TV                         | `spec/keys.json` + `spec/conformance/keys.json`                                                                  |
 | Novo módulo de fornecedor (ads, analytics) | chave em `modules` do schema + plugin com `name` igual                                                           |
 | Nova engine web                            | pacote `engine-x` implementando `EngineAdapter` + `ENGINES` em `player/src/engines.ts` + enum no schema e no zod |

@@ -6,6 +6,7 @@ import {
   type PlayerInstance,
   VERSION,
 } from '@players/player';
+import { DEMO_CONTENT } from './demo-content';
 
 /**
  * Página de preview (preview.html): o player com um vídeo local e controles para
@@ -20,19 +21,47 @@ const RATINGS: Record<Rating, NonNullable<ContentConfigInput['ageRating']>> = {
   '16': { rating: '16', descriptors: ['Drogas', 'Violência extrema'] },
 };
 
-const state = { engine: 'shaka' as Engine, color: '#E50914', rating: '12' as Rating };
+/** Conteúdos do preview. Os locais vêm de spec/fixtures (mesma mídia do contrato de engine). */
+const local = (path: string) => new URL(`fixtures/${path}`, location.href).href;
+const CONTENTS: Record<string, () => ContentConfigInput> = {
+  mp4: () => ({ url: local('sample.mp4'), format: 'mp4', title: 'MP4 local' }),
+  hls: () => ({ url: local('hls/master.m3u8'), format: 'hls', title: 'HLS local' }),
+  clearkey: () => ({
+    url: local('clearkey/manifest.mpd'),
+    format: 'dash',
+    title: 'DASH + ClearKey local',
+    drm: {
+      clearkey: {
+        keys: { '8a5f3ab0e1d24c55a1b2c3d4e5f60718': '1f2e3d4c5b6a79880a1b2c3d4e5f6071' },
+      },
+    },
+  }),
+  widevine: () => DEMO_CONTENT['drm-widevine'] as ContentConfigInput,
+  playready: () => DEMO_CONTENT['drm-playready'] as ContentConfigInput,
+};
+
+const state = {
+  engine: 'shaka' as Engine,
+  color: '#E50914',
+  rating: '12' as Rating,
+  content: 'mp4',
+};
 let instance: PlayerInstance | null = null;
 
 function render(): void {
   const status = document.getElementById('status');
   if (status && instance) {
-    const { state: playback } = instance.player.getSnapshot();
-    status.textContent = `v${VERSION} · engine: ${instance.player.engineName} · ${playback}`;
+    const { state: playback, errorCode } = instance.player.getSnapshot();
+    const detail = errorCode ? ` (${errorCode})` : '';
+    status.textContent = `v${VERSION} · engine: ${instance.player.engineName} · ${playback}${detail}`;
     document.body.dataset.state = playback;
     document.body.dataset.engine = instance.player.engineName;
   }
   for (const b of document.querySelectorAll<HTMLButtonElement>('[data-engine]')) {
     b.setAttribute('aria-pressed', String(b.dataset.engine === state.engine));
+  }
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-content]')) {
+    b.setAttribute('aria-pressed', String(b.dataset.content === state.content));
   }
   for (const b of document.querySelectorAll<HTMLButtonElement>('[data-rating]')) {
     b.setAttribute('aria-pressed', String(b.dataset.rating === state.rating));
@@ -49,12 +78,8 @@ async function start(autoplay: boolean): Promise<void> {
   });
   instance.player.subscribe(render);
   render();
-  await instance.player.load({
-    url: new URL('fixtures/sample.mp4', location.href).href,
-    format: 'mp4',
-    title: 'Preview',
-    ageRating: RATINGS[state.rating],
-  });
+  const content = (CONTENTS[state.content] ?? CONTENTS.mp4) as () => ContentConfigInput;
+  await instance.player.load({ ...content(), ageRating: RATINGS[state.rating] });
 }
 
 function bind(selector: string, onClick: (b: HTMLButtonElement) => void): void {
@@ -72,6 +97,10 @@ bind('[data-engine]', (b) => {
 });
 bind('[data-color]', (b) => {
   state.color = b.dataset.color ?? state.color;
+  void start(true);
+});
+bind('[data-content]', (b) => {
+  state.content = b.dataset.content ?? state.content;
   void start(true);
 });
 bind('[data-rating]', (b) => {

@@ -33,11 +33,12 @@ Passada em `createPlayer(container, { config })`. Todos os campos são opcionais
   title: 'Episódio 1',
   live: false,                         // omitido = a engine detecta
   startTime: 0,
-  drm: {                               // opcional; informe só o que o conteúdo usa
+  drm: {                               // opcional; informe todos os que o conteúdo tem
     widevine:  { licenseUrl, headers? },
     playready: { licenseUrl, headers? },
     fairplay:  { licenseUrl, certificateUrl, headers? },
-  },
+    clearkey:  { keys: { '<kid hex>': '<chave hex>' } },  // só para testes
+  },                                   // o SDK escolhe UM por aparelho: veja drm.md
   ageRating: {                         // opcional; classificação indicativa
     rating: '14',                      // 'L' | '10' | '12' | '14' | '16' | '18'
     descriptors: ['Violência'],        // texto livre, já no idioma de exibição
