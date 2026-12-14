@@ -33,19 +33,19 @@ Por que não um core compilado único (Rust/C para todos)? Exigiria toolchains n
 apps/web · tizen · webos (shells finos)
           │ createPlayer(container, options)
    @players/player ── detecta plataforma, junta tudo
-     ├── @players/ui ─────── desenha a partir de spec/layout.json e spec/theme.json
+     ├── @players/ui ─────── desenha a lista de desenho (buildScene) com Preact
      ├── @players/core ───── executa spec/state-machine.json, timers, plugins
      ├── engine-* (lazy) ─── Shaka, hls.js, Bitmovin, AVPlay
      ├── @players/navigation  spec/keys.json + algoritmo da grade de foco
      ├── @players/config ─── zod espelhando spec/config.schema.json
-     └── @players/spec ───── interpretador: condições, estados, entrada
+     └── @players/spec ───── interpretador: condições, estados, entrada, view e cena
 ```
 
 Fluxo (unidirecional):
 
 1. A **engine** emite eventos (`ready`, `playing`, `time`, `error`...).
 2. O **core** aplica o evento pela spec (`applyEvent`) e recebe o novo snapshot + efeitos (timers).
-3. A **UI** se inscreve no snapshot e só desenha.
+3. A **UI** se inscreve no snapshot, calcula `buildView` e `buildScene` (spec) e só desenha os itens.
 4. Teclas viram teclas lógicas (`spec/keys.json`), passam por `decideInput` (`spec/input.json`) e viram comandos.
 5. **Plugins** de fornecedor (ads, analytics) observam eventos e podem disparar `adBreakStart`/`adBreakEnd`.
 
@@ -54,9 +54,13 @@ Fluxo (unidirecional):
 Kotlin, Gradle:
 
 - `:spec` (JVM puro): o mesmo interpretador em Kotlin, inclusive a validação de config lendo `spec/config.schema.json` direto, + runner de conformidade (roda na CI sem emulador).
-- `:player`: `Media3Engine` (ExoPlayer: decodificação nativa, Widevine L1), `PlayerController` (máquina de estados + timers) e `PlayerScreen` (Compose, desenhando a partir de `spec/layout.json` e `spec/theme.json`).
+- `:player`: `Media3Engine` (ExoPlayer: decodificação nativa, Widevine L1), `PlayerController` (máquina de estados + timers) e `PlayerScreen` + `PlayerScene` (Compose, desenhando a mesma lista de desenho do web, com as mesmas fontes e ícones da spec).
 - `:sample`: app de exemplo para Android TV / Google TV.
 - A spec entra no jar como recurso na hora do build.
+
+## Paridade visual entre SDKs
+
+Layout não é reimplementado por SDK: `View` (o que aparece) e `Scene` (onde e como, em pixels de referência) são funções puras da spec, iguais em TS e Kotlin e testadas pelos mesmos casos (`spec/conformance/ui.json` e `scene.json`). Os renderizadores só desenham primitivas. A CI desenha todos os casos no Chromium e no emulador Android e confere cada item; peça de `layout.json` sem caso faz a CI falhar. Detalhes em `spec/README.md#lista-de-desenho-paridade-visual`.
 
 ## Módulos
 

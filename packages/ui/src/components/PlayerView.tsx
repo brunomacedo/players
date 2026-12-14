@@ -3,19 +3,20 @@ import type { Player } from '@players/core';
 import { createFocusGrid, type FocusGrid, type NavKey } from '@players/navigation';
 import {
   activateControl,
+  buildScene,
+  buildView,
   type Context,
   choose,
   decideInput,
   evaluate,
-  getStrings,
   layout,
+  theme,
   type UiCommand,
   uiContext,
 } from '@players/spec';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useSnapshot } from '../use-snapshot';
-import { AgeRatingBadge } from './AgeRatingBadge';
-import { Controls } from './Controls';
+import { Scene } from './Scene';
 
 export interface PlayerViewProps {
   player: Player;
@@ -26,12 +27,13 @@ export interface PlayerViewProps {
 }
 
 /**
- * Desenha o player a partir da spec: overlays, controles e visibilidade (spec/layout.json)
- * e entrada D-PAD (spec/input.json). Este componente só executa comandos.
+ * Player a partir da spec: o que aparece vem de buildView (spec/layout.json), onde e como vem
+ * de buildScene (spec/theme.json) e as teclas de decideInput (spec/input.json).
+ * Este componente só guarda estado de UI, executa comandos e desenha a cena.
  */
 export function PlayerView({ player, config, bindKeys, onExit }: PlayerViewProps) {
   const snapshot = useSnapshot(player);
-  const strings = getStrings(config.locale);
+  const size = useSize();
   const [controlsVisible, setControlsVisible] = useState(true);
   const [focused, setFocused] = useState<string | null>(layout.initialFocus);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -142,51 +144,53 @@ export function PlayerView({ player, config, bindKeys, onExit }: PlayerViewProps
 
   useEffect(() => () => clearTimeout(hideTimer.current), []);
 
-  const showControls = controlsVisible && !evaluate(layout.controlsVisibility.hiddenWhen, ctx);
-  const visibleOverlays = new Set(
-    layout.overlays.filter((o) => evaluate(o.visible, ctx)).map((o) => o.id),
-  );
   const onFocus = (id: string) => {
     if (grid.focus(id)) setFocused(id);
   };
+  const view = buildView({ snapshot, config, controlsVisible, focused });
+  const scale = size.height / theme.reference.height;
+  const items = scale > 0 ? buildScene({ view, config, width: size.width / scale }) : [];
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: mouse/toque só revelam os controles; D-PAD vem de mount.tsx.
     <div
-      class={`pl-overlay${showControls ? ' pl-overlay--controls' : ''}`}
+      ref={size.ref}
+      class={`pl-overlay${view.controls ? ' pl-overlay--controls' : ''}`}
       onMouseMove={() => run([{ type: 'showControls' }])}
       onClick={(event) => {
         // Toque/clique na área livre (fora dos controles) revela os controles.
         if (event.target === event.currentTarget) run([{ type: 'showControls' }]);
       }}
     >
-      {visibleOverlays.has('logo') && <img class="pl-logo" src={config.theme.logoUrl} alt="" />}
-      {visibleOverlays.has('ageRating') && snapshot.content?.ageRating && (
-        <AgeRatingBadge rating={snapshot.content.ageRating} strings={strings} />
-      )}
-      {visibleOverlays.has('adLabel') && <div class="pl-ad-label">{strings.ad}</div>}
-      {visibleOverlays.has('spinner') && <div class="pl-spinner" role="progressbar" />}
-      {visibleOverlays.has('error') && (
-        <div class="pl-error" role="alert">
-          {strings.error}
-          {snapshot.errorCode && <small class="pl-error__code">{snapshot.errorCode}</small>}
-        </div>
-      )}
-
-      {showControls && (
-        <Controls
-          snapshot={snapshot}
-          ctx={ctx}
-          strings={strings}
-          focused={focused}
-          onActivate={(id) => {
-            onFocus(id);
-            run([{ type: 'showControls' }, ...activateControl(id, ctx)]);
-          }}
-          onFocus={onFocus}
-          onSeek={(seconds) => player.seek(seconds)}
-        />
-      )}
+      <Scene
+        items={items}
+        scale={scale}
+        onActivate={(id) => {
+          onFocus(id);
+          run([{ type: 'showControls' }, ...activateControl(id, ctx)]);
+        }}
+        onFocus={onFocus}
+        onSeek={(fraction) => {
+          run([{ type: 'showControls' }]);
+          if (snapshot.duration > 0) player.seek(fraction * snapshot.duration);
+        }}
+      />
     </div>
   );
+}
+
+/** Tamanho do player em pixels reais; recalcula ao redimensionar (sem ResizeObserver: Tizen 5). */
+function useSize() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useEffect(() => {
+    const measure = () => {
+      const el = ref.current;
+      if (el) setSize({ width: el.clientWidth, height: el.clientHeight });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
+  return { ref, ...size };
 }

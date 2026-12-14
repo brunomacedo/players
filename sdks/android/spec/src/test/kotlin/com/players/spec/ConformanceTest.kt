@@ -114,6 +114,53 @@ class ConformanceTest {
         }
     }
 
+    private fun uiCase(name: String) = cases("ui.json").firstOrNull { it.name() == name }
+        ?: fail("scene.json cita caso inexistente em ui.json: $name")
+
+    private fun viewOf(c: JsonObject): Pair<View, JsonObject> {
+        val config = parser.parsePlayerConfig(c["config"])
+        val snapshot = JsonObject(spec.initialSnapshot + (c["snapshot"]?.jsonObject ?: emptyMap()))
+        val content = c["content"]?.takeIf { it != JsonNull }?.jsonObject
+        val ui = UiState(snapshot, config, c["controlsVisible"].asBoolean, c["focused"].asString)
+        return Views(spec, input).build(ui, content) to config
+    }
+
+    @TestFactory
+    fun ui() = cases("ui.json").map { c ->
+        DynamicTest.dynamicTest(c.name()) {
+            assertJson(c["expect"]!!, viewOf(c).first.toJson(), "view")
+        }
+    }
+
+    @TestFactory
+    fun scene() = cases("scene.json").map { c ->
+        val name = c["ui"]!!.jsonPrimitive.content
+        val width = c["width"].asDouble!!
+        DynamicTest.dynamicTest("$name ($width)") {
+            val (view, config) = viewOf(uiCase(name))
+            val actual = Scenes(spec).build(view, config, width).map { it.toJson() }
+            val expected = c["expect"]!!.jsonArray.map { it.jsonObject }
+            assertEquals(expected.map { it["id"].asString }, actual.map { it["id"].asString }, "ids")
+            val geometry = listOf("x", "y", "w", "h")
+            for ((e, a) in expected.zip(actual)) {
+                for (key in geometry) {
+                    val ev = e[key].asDouble
+                    val av = a[key].asDouble
+                    if (ev == null || av == null) assertEquals(ev, av, "${e["id"]}.$key")
+                    else assertTrue(kotlin.math.abs(ev - av) < 1e-6, "${e["id"]}.$key: esperado $ev, obtido $av")
+                }
+                assertJson(JsonObject(e - geometry), JsonObject(a - geometry), "item ${e["id"]}")
+            }
+        }
+    }
+
+    /** Todo tipo da lista de desenho tem caso; o renderizador Compose é conferido no emulador. */
+    @org.junit.jupiter.api.Test
+    fun tiposDaCenaCobertos() {
+        val kinds = cases("scene.json").flatMap { c -> c["expect"]!!.jsonArray.map { it.jsonObject["kind"].asString } }.toSet()
+        assertEquals(SceneItem.KINDS.toSet(), kinds)
+    }
+
     @org.junit.jupiter.api.Test
     fun codigosDeErroDaSpec() {
         // A engine Media3 (módulo :player) só pode emitir estes códigos.
@@ -132,7 +179,7 @@ class ConformanceTest {
     fun todosOsArquivosTemRunner() {
         val files = specDir.resolve("conformance").list()!!.sorted()
         assertEquals(
-            listOf("config.json", "drm.json", "engine.json", "focus.json", "input.json", "keys.json", "reducer.json"),
+            listOf("config.json", "drm.json", "engine.json", "focus.json", "input.json", "keys.json", "reducer.json", "scene.json", "ui.json"),
             files,
         )
     }

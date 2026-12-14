@@ -1,9 +1,25 @@
 /*
- * Estilos do SDK web. Tamanhos, durações e cores fixas vêm da spec (spec/theme.json)
- * como variáveis CSS (tokens.ts); cores do cliente: --pl-primary, --pl-bg, --pl-text.
+ * Estilos do SDK web. Só o que não é layout: posições, tamanhos e cores de cada item vêm da
+ * lista de desenho da spec (packages/spec/src/scene.ts), aplicados inline por Scene.tsx.
  * Compatível com Chromium 63+ (Tizen 5 / webOS 5): sem flex `gap`, `inset`,
  * `aspect-ratio` ou container queries.
  */
+
+/* Fonte da spec (spec/theme.json#fonts): o mesmo arquivo é usado pelo SDK Android. */
+@font-face {
+  font-family: "Roboto";
+  font-weight: 400;
+  font-style: normal;
+  src: url("../../../spec/assets/fonts/Roboto-Regular.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Roboto";
+  font-weight: 700;
+  font-style: normal;
+  src: url("../../../spec/assets/fonts/Roboto-Bold.ttf") format("truetype");
+}
+
 .pl-root {
   position: relative;
   overflow: hidden;
@@ -11,8 +27,7 @@
   height: 100%;
   background: var(--pl-bg, #000);
   color: var(--pl-text, #fff);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: var(--pl-font-body);
+  font-family: "Roboto", sans-serif;
 }
 
 .pl-root video {
@@ -34,168 +49,58 @@
   left: 0;
 }
 
-.pl-overlay--controls {
-  background: linear-gradient(to top, var(--pl-overlay-gradient-from), rgba(0, 0, 0, 0) 40%);
-}
-
-/* Regiões da spec (layout.json#overlays): topLeft, topRight, center. */
-.pl-logo {
+.pl-root .pl-item {
   position: absolute;
-  top: var(--pl-edge-y);
-  right: var(--pl-edge-x);
-  max-height: var(--pl-logo-max-height);
-  max-width: var(--pl-logo-max-width);
-  opacity: 0.85;
+  box-sizing: border-box;
+  /* A página que hospeda o player pode ter CSS global (ex.: button { min-height }). */
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: none;
 }
 
-.pl-age-rating,
-.pl-ad-label {
-  position: absolute;
-  top: var(--pl-edge-y);
-  left: var(--pl-edge-x);
+.pl-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-.pl-age-rating {
+.pl-image {
+  object-fit: contain;
+}
+
+.pl-root .pl-button,
+.pl-root .pl-rect[data-nav-id] {
+  padding: 0;
+  border: 0;
+  outline: none;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.pl-root .pl-button {
   display: flex;
   align-items: center;
-  max-width: 60%;
-}
-
-.pl-age-rating__badge {
-  display: inline-flex;
-  align-items: center;
   justify-content: center;
-  min-width: var(--pl-badge-size);
-  height: var(--pl-badge-size);
-  border-radius: var(--pl-badge-radius);
-  font-weight: 700;
-  font-size: var(--pl-badge-font);
-  color: #fff;
+  border-radius: 50%;
+  transition-property: transform, background-color;
 }
 
-.pl-age-rating__descriptors {
-  margin-left: var(--pl-button-gap);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
-}
-
-.pl-ad-label {
-  padding: 0.25em 0.75em;
-  border-radius: var(--pl-badge-radius);
-  background: rgba(0, 0, 0, 0.6);
-  font-size: var(--pl-font-small);
+.pl-button svg {
+  display: block;
 }
 
 .pl-spinner {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: var(--pl-spinner-size);
-  height: var(--pl-spinner-size);
-  margin: calc(var(--pl-spinner-size) / -2) 0 0 calc(var(--pl-spinner-size) / -2);
-  border: calc(var(--pl-spinner-size) / 10) solid rgba(255, 255, 255, 0.25);
-  border-top-color: var(--pl-primary);
   border-radius: 50%;
-  animation: pl-spin 0.9s linear infinite;
+  animation: pl-spin linear infinite;
 }
 
 @keyframes pl-spin {
   to {
     transform: rotate(360deg);
   }
-}
-
-.pl-error {
-  position: absolute;
-  top: 50%;
-  left: 10%;
-  right: 10%;
-  transform: translateY(-50%);
-  text-align: center;
-}
-
-.pl-error__code {
-  display: block;
-  margin-top: 0.5em;
-  opacity: 0.6;
-  font-size: var(--pl-font-small);
-}
-
-/* Controles: uma faixa por linha de spec/layout.json#rows. */
-.pl-controls {
-  position: absolute;
-  left: var(--pl-edge-x);
-  right: var(--pl-edge-x);
-  bottom: var(--pl-edge-y);
-}
-
-.pl-controls__row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.pl-controls__row + .pl-controls__row {
-  margin-top: var(--pl-seekbar-gap);
-}
-
-.pl-seekbar {
-  display: flex;
-  flex: 1;
-  align-items: center;
-}
-
-.pl-time {
-  min-width: var(--pl-time-width);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-
-.pl-seekbar__track {
-  position: relative;
-  flex: 1;
-  height: var(--pl-seekbar-height);
-  border-radius: var(--pl-seekbar-height);
-  background: var(--pl-seekbar-track);
-  cursor: pointer;
-  transition: height var(--pl-focus-ms);
-}
-
-.pl-seekbar__fill {
-  height: 100%;
-  border-radius: inherit;
-  background: var(--pl-primary);
-}
-
-.pl-seekbar__track.is-focused {
-  height: var(--pl-seekbar-focused-height);
-  box-shadow: 0 0 0 calc(var(--pl-seekbar-height) / 3) var(--pl-text);
-}
-
-.pl-live-badge {
-  padding: 0.2em 0.6em;
-  border-radius: var(--pl-badge-radius);
-  background: var(--pl-primary);
-  font-weight: 700;
-  font-size: var(--pl-font-small);
-}
-
-.pl-button {
-  width: var(--pl-button-size);
-  height: var(--pl-button-size);
-  margin: 0 var(--pl-button-gap);
-  border: 0;
-  border-radius: 50%;
-  background: var(--pl-button-idle);
-  color: var(--pl-text);
-  font-size: var(--pl-font-body);
-  cursor: pointer;
-  outline: none;
-  transition:
-    transform var(--pl-focus-ms),
-    background-color var(--pl-focus-ms);
-}
-
-.pl-button.is-focused {
-  background: var(--pl-primary);
-  transform: scale(var(--pl-focus-scale));
 }

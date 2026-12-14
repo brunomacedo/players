@@ -1,0 +1,788 @@
+{
+  "description": "Lista de desenho (spec/README.md#lista-de-desenho): posição, tamanho e estilo de tudo o que aparece na tela, em pixels de referência (altura 1080). Entrada: o caso de mesmo nome em ui.json e a largura do player (em pixels de referência). Todo SDK roda: TS em packages/spec (scene.ts) e Kotlin em sdks/android/spec (Scene.kt). Números comparados com tolerância 1e-6. O desenho real (DOM e Compose) é conferido contra esta lista nos e2e de paridade (apps/web/e2e/ui.e2e.mjs e UiParityTest no emulador).",
+  "galleryBackground": "#3B4A5C",
+  "cases": [
+    {
+      "ui": "VOD pausado: barra de progresso e três botões, foco no play",
+      "width": 1920,
+      "expect": [
+        {
+          "id": "gradient",
+          "kind": "gradient",
+          "x": 0,
+          "y": 648,
+          "w": 1920,
+          "h": 432,
+          "color": "rgba(0,0,0,0.75)"
+        },
+        {
+          "id": "seekbar.current",
+          "kind": "text",
+          "x": 64,
+          "y": 876,
+          "w": 140,
+          "h": 36,
+          "text": "0:15",
+          "fontSize": 28,
+          "align": "center",
+          "color": "#FFFFFF"
+        },
+        {
+          "id": "seekbar.track",
+          "kind": "rect",
+          "x": 204,
+          "y": 889,
+          "w": 1512,
+          "h": 10,
+          "color": "rgba(255,255,255,0.3)",
+          "radius": 5,
+          "target": "seekbar",
+          "seek": true,
+          "focused": false,
+          "label": "Progresso"
+        },
+        {
+          "id": "seekbar.fill",
+          "kind": "rect",
+          "x": 204,
+          "y": 889,
+          "w": 378,
+          "h": 10,
+          "color": "#E50914",
+          "radius": 5
+        },
+        {
+          "id": "seekbar.duration",
+          "kind": "text",
+          "x": 1716,
+          "y": 876,
+          "w": 140,
+          "h": 36,
+          "text": "1:00",
+          "fontSize": 28,
+          "align": "center",
+          "color": "#FFFFFF"
+        },
+        {
+          "id": "rewind",
+          "kind": "button",
+          "x": 796,
+          "y": 944,
+          "w": 88,
+          "h": 88,
+          "icon": "rewind",
+          "iconSize": 44,
+          "color": "#FFFFFF",
+          "background": "rgba(255,255,255,0.15)",
+          "scale": 1,
+          "target": "rewind",
+          "focused": false,
+          "label": "Voltar"
+        },
+        {
+          "id": "playPause",
+          "kind": "button",
+          "x": 916,
+          "y": 944,
+          "w": 88,
+          "h": 88,
+          "icon": "play",
+          "iconSize": 44,
+          "color": "#FFFFFF",
+          "background": "#E50914",
+          "scale": 1.12,
+          "target": "playPause",
+          "focused": true,
+          "label": "Reproduzir"
+        },
+        {
+          "id": "forward",
+          "kind": "button",
+          "x": 1036,
+          "y": 944,
+          "w": 88,
+          "h": 88,
+          "icon": "forward",
+          "iconSize": 44,
+          "color": "#FFFFFF",
+          "background": "rgba(255,255,255,0.15)",
+          "scale": 1,
+          "target": "forward",
+          "focused": false,
+          "label": "Avançar"
+        }
+      ]
+    },
+    {
+      "ui": "VOD pausado: barra de progresso e três botões, foco no play",
+      "width": 1440,
+      "expect": [
+        {
+          "id": "gradient",
+          "kind": "gradient",
+          "x": 0,
+          "y": 648,
+          "w": 1440,
+          "h": 432,
+          "color": "rgba(0,0,0,0.75)"
+        },
+        {
+          "id": "seekbar.current",
+          "kind": "text",
+          "x": 64,
+          "y": 876,
+          "w": 140,
+          "h": 36,
+          "text": "0:15",
+          "fontSize": 28,
+          "align": "center",
+          "color": "#FFFFFF"
+        },
+        {
+          "id": "seekbar.track",
+          "kind": "rect",
+          "x": 204,
+          "y": 889,
+          "w": 1032,
+          "h": 10,
+          "color": "rgba(255,255,255,0.3)",
+          "radius": 5,
+          "target": "seekbar",
+          "seek": true,
+          "focused": false,
+          "label": "Progresso"
+        },
+        {
+          "id": "seekbar.fill",
+          "kind": "rect",
+          "x": 204,
+          "y": 889,
+          "w": 258,
+          "h": 10,
+          "color": "#E50914",
+          "radius": 5
+        },
+        {
+          "id": "seekbar.duration",
+          "kind": "text",
+          "x": 1236,
+          "y": 876,
+          "w": 140,
+          "h": 36,
+          "text": "1:00",
+          "fontSize": 28,
+          "align": "center",
+          "color": "#FFFFFF"
+        },
+        {
+          "id": "rewind",
+          "kind": "button",
+          "x": 556,
+          "y": 944,
+          "w": 88,
+          "h": 88,
+          "icon": "rewind",
+          "iconSize": 44,
+          "color": "#FFFFFF",
+          "background": "rgba(255,255,255,0.15)",
+          "scale": 1,
+          "target": "rewind",
+          "focused": false,
+          "label": "Voltar"
+        },
+        {
+          "id": "playPause",
+          "kind": "button",
+          "x": 676,
+          "y": 944,
+          "w": 88,
+          "h": 88,
+          "icon": "play",
+          "iconSize": 44,
+          "color": "#FFFFFF",
+          "background": "#E50914",
+          "scale": 1.12,
+          "target": "playPause",
+          "focused": true,
+          "label": "Reproduzir"
+        },
+        {
+          "id": "forward",
+          "kind": "button",
+          "x": 796,
+          "y": 944,
+          "w": 88,
+          "h": 88,
+          "icon": "forward",
+          "iconSize": 44,
+          "color": "#FFFFFF",
+          "background": "rgba(255,255,255,0.15)",
+          "scale": 1,
+          "target": "forward",
+          "focused": false,
+          "label": "Avançar"
+        }
+      ]
+    },
+    {
+      "ui": "tocando com selo: descritores separados por vírgula e ícone de pausa",
+      "width": 1920,
+      "expect": [
+        {
+          "id": "gradient",
+          "kind": "gradient",
+          "x": 0,
+          "y": 648,
+          "w": 1920,
+          "h": 432,
+          "color": "rgba(0,0,0,0.75)"
+        },
+        {
+          "id": "ageRating.badge",
+          "kind": "rect",
+          "x": 64,
+          "y": 48,
+          "w": 64,
+          "h": 64,
+          "color": "#F8C411",
+          "radius": 8
+        },
+        {
+          "id": "ageRating.rating",
+          "kind": "text",
+          "x": 64,
+          "y": 48,
+          "w": 64,
+          "h": 64,
+          "text": "12",
+          "fontSize": 34,
+          "bold": true,
+          "align": "center",
+          "color": "#FFFFFF",
+          "label": "Não recomendado para menores de 12 anos"
+        },
+        {
+          "id": "ageRating.text",
+          "kind": "text",
+          "x": 144,
+          "y": 62,
+          "w": 1440,
+          "h": 36,
+          "text": "Violência, Drogas",
+          "fontSize": 28,
+          "align": "left",
+          "color": "#FFFFFF",
+          "shadow": {
+            "color": "rgba(0,0,0,0.8)",
+            "blur": 2,
+            "y": 1
+          }
+        },
+        {
+          "id": "seekbar.current",
+          "kind": "text",
+          "x": 64,
+          "y": 876,
+          "w": 140,
+          "h": 36,
+          "text": "0:15",
+          "fontSize": 28,
+          "align": "center",
+          "color": "#FFFFFF"
+        },
+        {
+          "id": "seekbar.track",
+          "kind": "rect",
+          "x": 204,
+          "y": 889,
+          "w": 1512,
+          "h": 10,
+          "color": "rgba(255,255,255,0.3)",
+          "radius": 5,
+          "target": "seekbar",
+          "seek": true,
+          "focused": false,
+          "label": "Progresso"
+        },
+        {
+          "id": "seekbar.fill",
+          "kind": "rect",
+          "x": 204,
+          "y": 889,
+          "w": 378,
+          "h": 10,
+          "color": "#E50914",
+          "radius": 5
+        },
+        {
+          "id": "seekbar.duration",
+          "kind": "text",
+          "x": 1716,
+          "y": 876,
+          "w": 140,
+          "h": 36,
+          "text": "1:00",
+          "fontSize": 28,
+          "align": "center",
+          "color": "#FFFFFF"
+        },
+        {
+          "id": "rewind",
+          "kind": "button",
+          "x": 796,
+          "y": 944,
+          "w": 88,
+          "h": 88,
+          "icon": "rewind",
+          "iconSize": 44,
+          "color": "#FFFFFF",
+          "background": "rgba(255,255,255,0.15)",
+          "scale": 1,
+          "target": "rewind",
+          "focused": false,
+          "label": "Voltar"
+        },
+        {
+          "id": "playPause",
+          "kind": "button",
+          "x": 916,
+          "y": 944,
+          "w": 88,
+          "h": 88,
+          "icon": "pause",
+          "iconSize": 44,
+          "color": "#FFFFFF",
+          "background": "rgba(255,255,255,0.15)",
+          "scale": 1,
+          "target": "playPause",
+          "focused": false,
+          "label": "Pausar"
+        },
+        {
+          "id": "forward",
+          "kind": "button",
+          "x": 1036,
+          "y": 944,
+          "w": 88,
+          "h": 88,
+          "icon": "forward",
+          "iconSize": 44,
+          "color": "#FFFFFF",
+          "background": "#E50914",
+          "scale": 1.12,
+          "target": "forward",
+          "focused": true,
+          "label": "Avançar"
+        }
+      ]
+    },
+    {
+      "ui": "ao vivo: selo AO VIVO no lugar da barra e sem voltar/avançar",
+      "width": 1920,
+      "expect": [
+        {
+          "id": "gradient",
+          "kind": "gradient",
+          "x": 0,
+          "y": 648,
+          "w": 1920,
+          "h": 432,
+          "color": "rgba(0,0,0,0.75)"
+        },
+        {
+          "id": "seekbar",
+          "kind": "text",
+          "x": 960,
+          "y": 872,
+          "w": null,
+          "h": 40,
+          "text": "AO VIVO",
+          "fontSize": 22,
+          "bold": true,
+          "align": "center",
+          "anchor": "center",
+          "padX": 18,
+          "background": "#E50914",
+          "radius": 8,
+          "color": "#FFFFFF"
+        },
+        {
+          "id": "playPause",
+          "kind": "button",
+          "x": 916,
+          "y": 944,
+          "w": 88,
+          "h": 88,
+          "icon": "pause",
+          "iconSize": 44,
+          "color": "#FFFFFF",
+          "background": "#E50914",
+          "scale": 1.12,
+          "target": "playPause",
+          "focused": true,
+          "label": "Pausar"
+        }
+      ]
+    },
+    {
+      "ui": "anúncio: rótulo de publicidade, sem barra nem voltar/avançar",
+      "width": 1920,
+      "expect": [
+        {
+          "id": "gradient",
+          "kind": "gradient",
+          "x": 0,
+          "y": 648,
+          "w": 1920,
+          "h": 432,
+          "color": "rgba(0,0,0,0.75)"
+        },
+        {
+          "id": "adLabel",
+          "kind": "text",
+          "x": 64,
+          "y": 48,
+          "w": null,
+          "h": 40,
+          "text": "Publicidade",
+          "fontSize": 22,
+          "bold": false,
+          "align": "center",
+          "anchor": "left",
+          "padX": 18,
+          "background": "rgba(0,0,0,0.6)",
+          "radius": 8,
+          "color": "#FFFFFF"
+        },
+        {
+          "id": "playPause",
+          "kind": "button",
+          "x": 916,
+          "y": 944,
+          "w": 88,
+          "h": 88,
+          "icon": "pause",
+          "iconSize": 44,
+          "color": "#FFFFFF",
+          "background": "#E50914",
+          "scale": 1.12,
+          "target": "playPause",
+          "focused": true,
+          "label": "Pausar"
+        }
+      ]
+    },
+    {
+      "ui": "carregando: spinner",
+      "width": 1920,
+      "expect": [
+        {
+          "id": "gradient",
+          "kind": "gradient",
+          "x": 0,
+          "y": 648,
+          "w": 1920,
+          "h": 432,
+          "color": "rgba(0,0,0,0.75)"
+        },
+        {
+          "id": "spinner",
+          "kind": "spinner",
+          "x": 912,
+          "y": 492,
+          "w": 96,
+          "h": 96,
+          "color": "#E50914",
+          "track": "rgba(255,255,255,0.25)",
+          "stroke": 10,
+          "periodMs": 900
+        },
+        {
+          "id": "seekbar.current",
+          "kind": "text",
+          "x": 64,
+          "y": 876,
+          "w": 140,
+          "h": 36,
+          "text": "0:00",
+          "fontSize": 28,
+          "align": "center",
+          "color": "#FFFFFF"
+        },
+        {
+          "id": "seekbar.track",
+          "kind": "rect",
+          "x": 204,
+          "y": 889,
+          "w": 1512,
+          "h": 10,
+          "color": "rgba(255,255,255,0.3)",
+          "radius": 5,
+          "target": "seekbar",
+          "seek": true,
+          "focused": false,
+          "label": "Progresso"
+        },
+        {
+          "id": "seekbar.fill",
+          "kind": "rect",
+          "x": 204,
+          "y": 889,
+          "w": 0,
+          "h": 10,
+          "color": "#E50914",
+          "radius": 5
+        },
+        {
+          "id": "seekbar.duration",
+          "kind": "text",
+          "x": 1716,
+          "y": 876,
+          "w": 140,
+          "h": 36,
+          "text": "0:00",
+          "fontSize": 28,
+          "align": "center",
+          "color": "#FFFFFF"
+        },
+        {
+          "id": "playPause",
+          "kind": "button",
+          "x": 916,
+          "y": 944,
+          "w": 88,
+          "h": 88,
+          "icon": "play",
+          "iconSize": 44,
+          "color": "#FFFFFF",
+          "background": "#E50914",
+          "scale": 1.12,
+          "target": "playPause",
+          "focused": true,
+          "label": "Reproduzir"
+        }
+      ]
+    },
+    {
+      "ui": "erro: mensagem com código e controles escondidos",
+      "width": 1920,
+      "expect": [
+        {
+          "id": "error.text",
+          "kind": "text",
+          "x": 192,
+          "y": 501,
+          "w": 1536,
+          "h": 36,
+          "text": "Não foi possível reproduzir este conteúdo.",
+          "fontSize": 28,
+          "align": "center",
+          "color": "#FFFFFF",
+          "shadow": {
+            "color": "rgba(0,0,0,0.8)",
+            "blur": 2,
+            "y": 1
+          }
+        },
+        {
+          "id": "error.code",
+          "kind": "text",
+          "x": 192,
+          "y": 551,
+          "w": 1536,
+          "h": 28,
+          "text": "NETWORK",
+          "fontSize": 22,
+          "align": "center",
+          "color": "#FFFFFF",
+          "opacity": 0.6,
+          "shadow": {
+            "color": "rgba(0,0,0,0.8)",
+            "blur": 2,
+            "y": 1
+          }
+        }
+      ]
+    },
+    {
+      "ui": "logo do cliente vem antes dos outros overlays",
+      "width": 1920,
+      "expect": [
+        {
+          "id": "logo",
+          "kind": "image",
+          "x": 1600,
+          "y": 48,
+          "w": 256,
+          "h": 80,
+          "src": "data:image/png;base64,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",
+          "align": "right",
+          "opacity": 0.85
+        },
+        {
+          "id": "ageRating.badge",
+          "kind": "rect",
+          "x": 64,
+          "y": 48,
+          "w": 64,
+          "h": 64,
+          "color": "#F8C411",
+          "radius": 8
+        },
+        {
+          "id": "ageRating.rating",
+          "kind": "text",
+          "x": 64,
+          "y": 48,
+          "w": 64,
+          "h": 64,
+          "text": "12",
+          "fontSize": 34,
+          "bold": true,
+          "align": "center",
+          "color": "#FFFFFF",
+          "label": "Não recomendado para menores de 12 anos"
+        },
+        {
+          "id": "ageRating.text",
+          "kind": "text",
+          "x": 144,
+          "y": 62,
+          "w": 1440,
+          "h": 36,
+          "text": "Violência, Drogas",
+          "fontSize": 28,
+          "align": "left",
+          "color": "#FFFFFF",
+          "shadow": {
+            "color": "rgba(0,0,0,0.8)",
+            "blur": 2,
+            "y": 1
+          }
+        }
+      ]
+    },
+    {
+      "ui": "foco na barra de progresso",
+      "width": 1920,
+      "expect": [
+        {
+          "id": "gradient",
+          "kind": "gradient",
+          "x": 0,
+          "y": 648,
+          "w": 1920,
+          "h": 432,
+          "color": "rgba(0,0,0,0.75)"
+        },
+        {
+          "id": "seekbar.current",
+          "kind": "text",
+          "x": 64,
+          "y": 876,
+          "w": 140,
+          "h": 36,
+          "text": "0:15",
+          "fontSize": 28,
+          "align": "center",
+          "color": "#FFFFFF"
+        },
+        {
+          "id": "seekbar.ring",
+          "kind": "rect",
+          "x": 200,
+          "y": 881,
+          "w": 1520,
+          "h": 26,
+          "color": "#FFFFFF",
+          "stroke": 4,
+          "radius": 13
+        },
+        {
+          "id": "seekbar.track",
+          "kind": "rect",
+          "x": 204,
+          "y": 885,
+          "w": 1512,
+          "h": 18,
+          "color": "rgba(255,255,255,0.3)",
+          "radius": 9,
+          "target": "seekbar",
+          "seek": true,
+          "focused": true,
+          "label": "Progresso"
+        },
+        {
+          "id": "seekbar.fill",
+          "kind": "rect",
+          "x": 204,
+          "y": 885,
+          "w": 378,
+          "h": 18,
+          "color": "#E50914",
+          "radius": 9
+        },
+        {
+          "id": "seekbar.duration",
+          "kind": "text",
+          "x": 1716,
+          "y": 876,
+          "w": 140,
+          "h": 36,
+          "text": "1:00",
+          "fontSize": 28,
+          "align": "center",
+          "color": "#FFFFFF"
+        },
+        {
+          "id": "rewind",
+          "kind": "button",
+          "x": 796,
+          "y": 944,
+          "w": 88,
+          "h": 88,
+          "icon": "rewind",
+          "iconSize": 44,
+          "color": "#FFFFFF",
+          "background": "rgba(255,255,255,0.15)",
+          "scale": 1,
+          "target": "rewind",
+          "focused": false,
+          "label": "Voltar"
+        },
+        {
+          "id": "playPause",
+          "kind": "button",
+          "x": 916,
+          "y": 944,
+          "w": 88,
+          "h": 88,
+          "icon": "play",
+          "iconSize": 44,
+          "color": "#FFFFFF",
+          "background": "rgba(255,255,255,0.15)",
+          "scale": 1,
+          "target": "playPause",
+          "focused": false,
+          "label": "Reproduzir"
+        },
+        {
+          "id": "forward",
+          "kind": "button",
+          "x": 1036,
+          "y": 944,
+          "w": 88,
+          "h": 88,
+          "icon": "forward",
+          "iconSize": 44,
+          "color": "#FFFFFF",
+          "background": "rgba(255,255,255,0.15)",
+          "scale": 1,
+          "target": "forward",
+          "focused": false,
+          "label": "Avançar"
+        }
+      ]
+    }
+  ]
+}

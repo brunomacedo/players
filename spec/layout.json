@@ -46,7 +46,13 @@
       "region": "topRight",
       "visible": { "config.theme.logoUrl": { "exists": true } }
     },
-    { "id": "ageRating", "region": "topLeft", "visible": { "ageRatingVisible": true } },
+    {
+      "id": "ageRating",
+      "region": "topLeft",
+      "visible": { "ageRatingVisible": true },
+      "descriptorsSeparator": ", ",
+      "textWhenNoDescriptors": "label"
+    },
     { "id": "adLabel", "region": "topLeft", "visible": { "adActive": true } },
     {
       "id": "spinner",

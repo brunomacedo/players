@@ -24,14 +24,15 @@ Layout, navegação e regras são iguais em todas as plataformas e saem juntos n
 ```
 spec/              FONTE DA VERDADE (JSON). Leia spec/README.md.
   engine.json      Contrato de engine: comandos, eventos, erros, regras de DRM.
+  icons.json       Ícones (paths SVG). assets/fonts: fontes da UI (mesmo arquivo no web e Android).
   conformance/     Casos de teste compartilhados por todos os SDKs.
   fixtures/        Mídias de teste (MP4, HLS, DASH+ClearKey) do contrato de engine.
 packages/          SDK web (TypeScript):
-  spec/            Interpretador TS da spec: condições, máquina de estados, regras de entrada.
+  spec/            Interpretador TS da spec: condições, estados, entrada, view e cena (lista de desenho).
   config/          Espelho zod de spec/config.schema.json (paridade testada).
   core/            Headless: executa a máquina de estados da spec, timers, contrato de engine, plugins.
   navigation/      Teclas (spec/keys.json) e algoritmo da grade de foco.
-  ui/              Preact: desenha controles/overlays de spec/layout.json, tokens de spec/theme.json, CSS.
+  ui/              Preact: só desenha a lista de desenho (Scene.tsx). Sem posição/tamanho/cor própria.
   engine-shaka/    Adapter Shaka Player (padrão).
   engine-hlsjs/    Adapter hls.js.
   engine-bitmovin/ STUB.
@@ -42,10 +43,11 @@ apps/
   web/             App Vite. Seu dist/ é o MESMO bundle usado pelas TVs.
                    preview.html = preview com mídia local (spec/fixtures), usado pelo e2e (e2e/).
                    contract.html = contrato de engine no navegador (e2e/contract.e2e.mjs).
+                   ui.html = galeria de paridade: todos os casos de spec/conformance/ui.json (e2e/ui.e2e.mjs).
   tizen/ webos/    Shells finos: só manifesto + cópia do build web.
 sdks/android/      SDK Android (Kotlin, Gradle):
   spec/            Interpretador Kotlin da spec + runner de conformidade (JVM puro).
-  player/          Media3Engine, PlayerController (core) e PlayerScreen (Compose).
+  player/          Media3Engine, PlayerController (core), PlayerScreen e PlayerScene (Compose, desenha a cena).
   sample/          App de exemplo para Android TV / Google TV.
 docs/              Arquitetura, config, D-PAD, plataformas, versionamento, anúncios, premissas.
 ```
@@ -67,18 +69,19 @@ tudo  <-  player  <-  apps/*
 
 ## Onde mexer para...
 
-| Tarefa                                     | Arquivo(s)                                                                                                       |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| Novo campo de config                       | `spec/config.schema.json` + `spec/conformance/config.json` + zod em `packages/config` + `docs/config.md`         |
-| Nova regra de reprodução                   | `spec/state-machine.json` + `spec/conformance/reducer.json`                                                      |
-| Nova regra de tecla/D-PAD                  | `spec/input.json` + `spec/conformance/input.json`                                                                |
-| Novo botão nos controles                   | `spec/layout.json` (rows + controls) + texto em `spec/strings/*` + ícone em `packages/ui/src/icons.ts`           |
-| Tamanho, cor fixa, duração                 | `spec/theme.json`                                                                                                |
-| Texto da UI                                | `spec/strings/*.json` (pt-BR é padrão e fallback)                                                                |
-| Regra de DRM / evento de engine            | `spec/engine.json` + `spec/conformance/drm.json` ou `engine.json` + `docs/drm.md`                                |
-| Novo keyCode de TV                         | `spec/keys.json` + `spec/conformance/keys.json`                                                                  |
-| Novo módulo de fornecedor (ads, analytics) | chave em `modules` do schema + plugin com `name` igual                                                           |
-| Nova engine web                            | pacote `engine-x` implementando `EngineAdapter` + `ENGINES` em `player/src/engines.ts` + enum no schema e no zod |
+| Tarefa                                     | Arquivo(s)                                                                                                                         |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Novo campo de config                       | `spec/config.schema.json` + `spec/conformance/config.json` + zod em `packages/config` + `docs/config.md`                           |
+| Nova regra de reprodução                   | `spec/state-machine.json` + `spec/conformance/reducer.json`                                                                        |
+| Nova regra de tecla/D-PAD                  | `spec/input.json` + `spec/conformance/input.json`                                                                                  |
+| Novo botão nos controles                   | `spec/layout.json` (rows + controls) + texto em `spec/strings/*` + ícone em `spec/icons.json` + caso em `spec/conformance/ui.json` |
+| Tamanho, cor fixa, duração, fonte          | `spec/theme.json`                                                                                                                  |
+| Posição/arranjo de um item na tela         | `buildScene` (`packages/spec/src/scene.ts`) **e** `Scenes` (Kotlin) + `spec/conformance/scene.json`                                |
+| Texto da UI                                | `spec/strings/*.json` (pt-BR é padrão e fallback)                                                                                  |
+| Regra de DRM / evento de engine            | `spec/engine.json` + `spec/conformance/drm.json` ou `engine.json` + `docs/drm.md`                                                  |
+| Novo keyCode de TV                         | `spec/keys.json` + `spec/conformance/keys.json`                                                                                    |
+| Novo módulo de fornecedor (ads, analytics) | chave em `modules` do schema + plugin com `name` igual                                                                             |
+| Nova engine web                            | pacote `engine-x` implementando `EngineAdapter` + `ENGINES` em `player/src/engines.ts` + enum no schema e no zod                   |
 
 ## Convenções
 
@@ -91,6 +94,7 @@ tudo  <-  player  <-  apps/*
 - Identificadores e código em inglês; documentação, mensagens de erro de config e textos da UI em pt-BR.
 - CSS precisa rodar em Chromium 63 (Tizen 5): **sem** flex `gap`, `inset`, `aspect-ratio`, container queries. Sem top-level await no app.
 - Toda regra nova vem com caso em `spec/conformance/`. Testes de SDK cobrem só o que é específico da plataforma.
+- **Paridade visual**: renderizadores (web `Scene.tsx`, Android `PlayerScene.kt`) só desenham a lista de desenho. Peça nova na UI = caso em `ui.json` (senão a CI falha) e os dois e2e de paridade (`ui.e2e.mjs`, `UiParityTest`) conferem que web e Android desenham igual. Veja `spec/README.md#lista-de-desenho-paridade-visual`.
 
 ## Comandos
 
@@ -105,7 +109,7 @@ pnpm build:tv     # build web + copia para os shells de TV
 pnpm changeset    # registra a mudança para o próximo release
 pnpm android:test # conformidade no SDK Android (só precisa de JDK 17+)
 pnpm android:run  # instala e abre o app sample no emulador/TV ligado (veja sdks/android/README.md)
-pnpm e2e          # build + teste no navegador real (apps/web/preview.html)
+pnpm e2e          # build + teste no navegador real (preview, contrato de engine e paridade de UI)
 ```
 
 ## Definição de pronto

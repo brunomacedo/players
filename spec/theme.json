@@ -1,30 +1,59 @@
 {
-  "reference": { "width": 1920, "height": 1080 },
+  "reference": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fonts": {
+    "family": "Roboto",
+    "regular": "assets/fonts/Roboto-Regular.ttf",
+    "bold": "assets/fonts/Roboto-Bold.ttf"
+  },
   "sizes": {
     "edgeX": 64,
     "edgeY": 48,
     "fontBody": 28,
     "fontSmall": 22,
+    "lineHeightBody": 36,
+    "lineHeightSmall": 28,
     "buttonSize": 88,
     "buttonGap": 16,
+    "iconSize": 44,
     "focusScale": 1.12,
     "seekbarHeight": 10,
     "seekbarFocusedHeight": 18,
+    "seekbarFocusRing": 4,
     "seekbarGap": 32,
     "timeWidth": 140,
     "badgeSize": 64,
     "badgeFont": 34,
     "badgeRadius": 8,
+    "labelPaddingX": 18,
+    "labelPaddingY": 6,
     "logoMaxHeight": 80,
     "logoMaxWidth": 256,
-    "spinnerSize": 96
+    "spinnerSize": 96,
+    "spinnerStroke": 10,
+    "errorMarginX": 192,
+    "errorCodeGap": 14,
+    "gradientHeight": 432,
+    "textShadowBlur": 2,
+    "textShadowOffsetY": 1
   },
   "durationsMs": {
-    "focus": 150
+    "focus": 150,
+    "spinnerTurn": 900
+  },
+  "opacity": {
+    "logo": 0.85,
+    "errorCode": 0.6
   },
   "colors": {
     "overlayGradientFrom": "rgba(0,0,0,0.75)",
     "buttonIdle": "rgba(255,255,255,0.15)",
-    "seekbarTrack": "rgba(255,255,255,0.3)"
+    "seekbarTrack": "rgba(255,255,255,0.3)",
+    "spinnerTrack": "rgba(255,255,255,0.25)",
+    "labelBackground": "rgba(0,0,0,0.6)",
+    "textShadow": "rgba(0,0,0,0.8)",
+    "badgeText": "#FFFFFF"
   }
 }

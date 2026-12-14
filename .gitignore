@@ -7,3 +7,4 @@ coverage/
 # Pacotes gerados pelos CLIs de TV
 *.wgt
 *.ipk
+apps/web/e2e/out/

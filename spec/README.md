@@ -10,7 +10,9 @@ Regra de ouro: **mudou comportamento? Mude aqui primeiro**, adicione um caso em 
 | `state-machine.json` | Estados, snapshot inicial, valores derivados e o que cada evento faz                                                 |
 | `input.json`         | Tabela de decisão do D-PAD: tecla + estado → comandos                                                                |
 | `layout.json`        | Grade de foco, controles (rótulo, ícone, quando aparece/habilita, ação do OK), visibilidade dos controles e overlays |
-| `theme.json`         | Tamanhos (em pixels de uma tela 1920x1080), durações e cores fixas                                                   |
+| `theme.json`         | Tamanhos (em pixels de uma tela 1920x1080), durações, opacidades, cores fixas e fontes                               |
+| `icons.json`         | Ícones dos controles como paths SVG (todo SDK desenha estes paths)                                                   |
+| `assets/fonts/`      | Fontes da UI (Roboto, OFL). Web: `@font-face`. Android: assets do AAR. Mesmo arquivo nos dois                        |
 | `age-ratings.json`   | Tabela da classificação indicativa (cor, rótulo, idade)                                                              |
 | `keys.json`          | Tecla física → tecla lógica, por plataforma                                                                          |
 | `strings/*.json`     | Textos da UI por idioma (fallback: pt-BR)                                                                            |
@@ -73,3 +75,15 @@ Os valores derivados são recalculados a cada avaliação. Quem chama envia, no 
 ## Tamanhos
 
 `theme.json#sizes` está em pixels de uma tela de 1080 de altura. Cada SDK multiplica por `alturaDoPlayer / 1080`, então o player tem a mesma proporção em qualquer tela.
+
+## Lista de desenho (paridade visual)
+
+A UI de todo SDK é desenhada em três passos, os dois primeiros iguais em todas as linguagens:
+
+1. **View** (`buildView` / `Views`): _o que_ aparece, de `layout.json`, `strings/` e `age-ratings.json`. Casos: `conformance/ui.json`.
+2. **Cena** (`buildScene` / `Scenes`): _onde e como_. Uma lista de itens (`gradient`, `image`, `rect`, `text`, `button`, `spinner`) com posição, tamanho, cor, fonte e ícone já resolvidos de `theme.json`, em pixels de referência (altura 1080). Casos: `conformance/scene.json`.
+3. **Renderizador** (Preact no web, Compose no Android): multiplica por `alturaDoPlayer / 1080` e desenha os itens. Não decide nenhuma posição, tamanho ou cor.
+
+Regras fixas da cena: controles em linhas de baixo para cima a partir de `edgeY` (linha vazia não ocupa espaço, `seekbarGap` entre linhas), botões centralizados com `buttonGap` dos dois lados, barra de progresso ocupando a largura que sobra entre os dois tempos (`timeWidth`), foco do botão é escala `focusScale` a partir do centro, rótulos (publicidade, AO VIVO) com a largura do texto + `labelPaddingX`.
+
+**Gate de paridade** (CI): cada SDK desenha de verdade todos os casos de `ui.json` (web: `apps/web/e2e/ui.e2e.mjs`; Android: `UiParityTest` no emulador) e confere a posição e o tamanho de cada item contra a cena, com tolerância de 1,5 px num quadro de 960x540. Um teste falha se algum overlay, controle, variante ou ícone de `layout.json` não tiver caso em `ui.json`, ou se algum tipo de item não aparecer em `scene.json`. Ou seja: peça nova na spec só passa quando existe em todos os players. A CI também junta os prints dos dois lado a lado (artefato `parity-sheet`). Para ver os casos do web: `ui.html` no preview.

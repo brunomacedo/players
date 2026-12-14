@@ -49,9 +49,15 @@ importers:
       '@players/plugin-analytics':
         specifier: workspace:*
         version: link:../../packages/plugin-analytics
+      '@players/spec':
+        specifier: workspace:*
+        version: link:../../packages/spec
       '@players/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      preact:
+        specifier: 11.3.0
+        version: 11.3.0
 
   apps/webos: {}
 

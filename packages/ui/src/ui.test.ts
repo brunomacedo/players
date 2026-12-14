@@ -1,6 +1,6 @@
 import { parsePlayerConfig } from '@players/config';
+import { formatTime } from '@players/spec';
 import { describe, expect, it } from 'vitest';
-import { formatTime } from './format';
 import { applyTokens } from './tokens';
 
 describe('formatTime', () => {
@@ -13,12 +13,9 @@ describe('formatTime', () => {
 });
 
 describe('applyTokens', () => {
-  it('escala os tamanhos da spec pela altura do player e aplica o tema', () => {
+  it('aplica as cores do cliente como variáveis CSS', () => {
     const root = document.createElement('div');
-    Object.defineProperty(root, 'clientHeight', { value: 540 });
     applyTokens(root, parsePlayerConfig({ theme: { primaryColor: '#123456' } }).theme);
-    expect(root.style.getPropertyValue('--pl-button-size')).toBe('44px'); // 88 * 0.5
-    expect(root.style.getPropertyValue('--pl-focus-scale')).toBe('1.12');
     expect(root.style.getPropertyValue('--pl-primary')).toBe('#123456');
   });
 });

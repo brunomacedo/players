@@ -13,10 +13,15 @@ import {
 import { createFocusGrid, toNavKey } from '@players/navigation';
 import {
   applyEvent,
+  buildScene,
+  buildView,
   decideInput,
   type Effect,
+  icons,
   layout,
   type NavKey,
+  SCENE_KINDS,
+  type SceneItem,
   type SpecEvent,
   type SpecSnapshot,
   selectKeySystem,
@@ -150,6 +155,97 @@ describe('conformance: drm', () => {
   });
 });
 
+interface UiCase {
+  name: string;
+  config?: unknown;
+  snapshot?: Partial<SpecSnapshot>;
+  content?: unknown;
+  controlsVisible: boolean;
+  focused: string | null;
+  expect: {
+    overlays: Array<{ id: string }>;
+    controls: Array<Array<Record<string, unknown>>> | null;
+  };
+}
+const uiCases = read<{ cases: UiCase[] }>('conformance/ui.json').cases;
+const sceneCases = read<{ cases: Array<{ ui: string; width: number; expect: SceneItem[] }> }>(
+  'conformance/scene.json',
+).cases;
+
+function viewOf(c: UiCase) {
+  const config = parsePlayerConfig(c.config ?? {});
+  const view = buildView({
+    snapshot: { ...stateMachine.initial, ...c.snapshot, content: c.content ?? null },
+    config,
+    controlsVisible: c.controlsVisible,
+    focused: c.focused,
+  });
+  return { config, view };
+}
+
+describe('conformance: ui', () => {
+  it.each(uiCases.map((c) => [c.name, c] as const))('%s', (_name, c) => {
+    expect(viewOf(c).view).toEqual(c.expect);
+  });
+});
+
+describe('conformance: scene', () => {
+  it.each(sceneCases.map((c) => [`${c.ui} (${c.width})`, c] as const))('%s', (_name, c) => {
+    const ui = uiCases.find((u) => u.name === c.ui);
+    if (!ui) throw new Error(`scene.json cita caso inexistente em ui.json: ${c.ui}`);
+    const { config, view } = viewOf(ui);
+    const scene = buildScene({ view, config, width: c.width });
+    expect(scene.map((i) => i.id)).toEqual(c.expect.map((i) => i.id));
+    scene.forEach((item, index) => {
+      const expected = c.expect[index] as SceneItem;
+      for (const key of ['x', 'y', 'w', 'h'] as const) {
+        const a = item[key];
+        const b = expected[key];
+        if (a === null || b === null) expect(a).toBe(b);
+        else expect(a, `${item.id}.${key}`).toBeCloseTo(b, 6);
+      }
+      expect({ ...item, x: 0, y: 0, w: 0, h: 0 }).toEqual({ ...expected, x: 0, y: 0, w: 0, h: 0 });
+    });
+  });
+});
+
+/**
+ * Gate de "tudo em todos": cada peça de spec/layout.json precisa aparecer em algum caso de
+ * ui.json/scene.json. Como todo SDK roda esses casos (lógica) e desenha cada caso de ui.json
+ * nos e2e de paridade, uma peça nova na spec não passa sem existir em todos os players.
+ */
+describe('paridade: cobertura da spec pelos casos de conformidade', () => {
+  const views = uiCases.map((c) => c.expect);
+  const shownOverlays = new Set(views.flatMap((v) => v.overlays.map((o) => o.id)));
+  const shownControls = views.flatMap((v) => v.controls?.flat() ?? []);
+  const values = (spec: unknown): string[] =>
+    Array.isArray(spec) ? spec.map((o: { value: unknown }) => String(o.value)) : [String(spec)];
+
+  it.each(layout.overlays.map((o) => o.id))('overlay "%s" tem caso em ui.json', (id) => {
+    expect(shownOverlays).toContain(id);
+  });
+
+  it.each(Object.entries(layout.controls))(
+    'controle "%s": todas as variantes e ícones têm caso',
+    (id, control) => {
+      const shown = shownControls.filter((c) => c.id === id);
+      expect(shown.length).toBeGreaterThan(0);
+      for (const variant of control.kind === 'seekbar' ? values(control.variant) : []) {
+        expect(shown.map((c) => c.variant)).toContain(variant);
+      }
+      for (const icon of control.kind === 'button' ? values(control.icon) : []) {
+        expect(Object.keys(icons.paths)).toContain(icon);
+        expect(shown.map((c) => c.icon)).toContain(icon);
+      }
+    },
+  );
+
+  it('todo tipo de item da lista de desenho aparece em scene.json', () => {
+    const kinds = new Set(sceneCases.flatMap((c) => c.expect.map((i) => i.kind)));
+    expect([...kinds].sort()).toEqual([...SCENE_KINDS].sort());
+  });
+});
+
 describe('conformance: arquivos de conformidade', () => {
   // engine.json precisa de mídia e navegador de verdade: roda em apps/web/e2e/contract.e2e.mjs.
   it('todos os arquivos têm runner', () => {
@@ -161,6 +257,8 @@ describe('conformance: arquivos de conformidade', () => {
       'input.json',
       'keys.json',
       'reducer.json',
+      'scene.json',
+      'ui.json',
     ]);
   });
 });

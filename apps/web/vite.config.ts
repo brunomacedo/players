@@ -63,7 +63,13 @@ export default defineConfig({
     chunkSizeWarningLimit: 1000,
     rollupOptions: {
       // index.html: demo. preview.html: preview com vídeo local. contract.html: contrato de engine (e2e).
-      input: { index: 'index.html', preview: 'preview.html', contract: 'contract.html' },
+      // ui.html: galeria de paridade (todos os casos de spec/conformance/ui.json desenhados).
+      input: {
+        index: 'index.html',
+        preview: 'preview.html',
+        contract: 'contract.html',
+        ui: 'ui.html',
+      },
     },
   },
 });
