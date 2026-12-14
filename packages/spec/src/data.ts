@@ -1,4 +1,5 @@
 import ageRatingsJson from '../../../spec/age-ratings.json';
+import engineJson from '../../../spec/engine.json';
 import inputJson from '../../../spec/input.json';
 import keysJson from '../../../spec/keys.json';
 import layoutJson from '../../../spec/layout.json';
@@ -8,6 +9,7 @@ import ptBRJson from '../../../spec/strings/pt-BR.json';
 import themeJson from '../../../spec/theme.json';
 import type {
   AgeRatingEntry,
+  EngineSpec,
   InputSpec,
   KeysSpec,
   LayoutSpec,
@@ -21,6 +23,7 @@ export const stateMachine = stateMachineJson as unknown as StateMachineSpec;
 export const inputSpec = inputJson as unknown as InputSpec;
 export const layout = layoutJson as unknown as LayoutSpec;
 export const theme = themeJson as ThemeSpec;
+export const engineSpec = engineJson as unknown as EngineSpec;
 export const keys = keysJson as unknown as KeysSpec;
 export const ageRatings = ageRatingsJson as Record<string, Record<string, AgeRatingEntry>>;
 export const strings: Record<string, Strings> = { 'pt-BR': ptBRJson, en: enJson };

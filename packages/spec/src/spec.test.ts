@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import configSchema from '../../../spec/config.schema.json';
-import { ageRatings, keys, layout, stateMachine, strings, theme } from './data';
+import { ageRatings, engineSpec, keys, layout, stateMachine, strings, theme } from './data';
 import { choose, evaluate } from './rules';
 import type { Condition } from './types';
 
@@ -50,6 +50,21 @@ describe('integridade da spec', () => {
       ...Object.values(keys.android.byKeyCode),
     ];
     for (const key of mapped) expect(keys.logical).toContain(key);
+  });
+
+  it('todo evento de engine é um evento da máquina de estados', () => {
+    for (const event of Object.keys(engineSpec.events)) {
+      expect(Object.keys(stateMachine.events)).toContain(event);
+    }
+  });
+
+  it('DRM: preferências só usam sistemas conhecidos, que também existem no schema', () => {
+    const known = Object.keys(engineSpec.drm.keySystems).sort();
+    const inSchema = Object.keys(configSchema.$defs.contentConfig.properties.drm.properties).sort();
+    expect(inSchema).toEqual(known);
+    for (const order of Object.values(engineSpec.drm.preference)) {
+      for (const ks of order) expect(known).toContain(ks);
+    }
   });
 
   it('tamanhos do tema são números positivos', () => {

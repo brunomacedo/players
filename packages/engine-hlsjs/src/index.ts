@@ -62,6 +62,8 @@ export const createHlsJsEngine: EngineFactory = ({ options }) => {
 
   const engine: EngineAdapter = {
     name: 'hlsjs',
+    // DASH não; ClearKey do projeto (chaves locais) também não: hls.js só faz ClearKey via servidor.
+    capabilities: { formats: ['hls', 'mp4'], keySystems: ['widevine', 'playready', 'fairplay'] },
     ...videoElementControls(() => video),
 
     attach(el) {
@@ -89,12 +91,19 @@ export const createHlsJsEngine: EngineFactory = ({ options }) => {
       }
 
       hls = new Hls({ ...(options.hlsjs as Partial<HlsConfig>), ...toHlsDrmConfig(content.drm) });
-      hls.on(Hls.Events.ERROR, (_event, data) => {
-        if (data.fatal) events.emit({ type: 'error', error: toPlayerError(data) });
+      // Erro fatal antes do manifesto (404, rede...) encerra o load; depois vira evento.
+      const parsed = new Promise<void>((resolve, reject) => {
+        let loaded = false;
+        hls?.once(Hls.Events.MANIFEST_PARSED, () => {
+          loaded = true;
+          resolve();
+        });
+        hls?.on(Hls.Events.ERROR, (_event, data) => {
+          if (!data.fatal) return;
+          if (loaded) events.emit({ type: 'error', error: toPlayerError(data) });
+          else reject(toPlayerError(data));
+        });
       });
-      const parsed = new Promise<void>((resolve) =>
-        hls?.once(Hls.Events.MANIFEST_PARSED, () => resolve()),
-      );
       hls.loadSource(content.url);
       hls.attachMedia(video);
       await parsed;

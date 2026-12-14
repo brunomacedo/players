@@ -1,7 +1,14 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "files": {
-    "includes": ["**", "!**/dist", "!**/node_modules", "!sdks/android", "!**/CHANGELOG.md"]
+    "includes": [
+      "**",
+      "!**/dist",
+      "!**/node_modules",
+      "!sdks/android",
+      "!**/CHANGELOG.md",
+      "!spec/fixtures"
+    ]
   },
   "formatter": {
     "indentStyle": "space",

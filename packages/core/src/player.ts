@@ -5,6 +5,7 @@ import {
   parseContentConfig,
   parsePlayerConfig,
 } from '@players/config';
+import { type KeySystemProbe, probeEmeKeySystems, resolveContentDrm } from './drm';
 import { Emitter } from './emitter';
 import type { EngineAdapter } from './engine';
 import { PlayerError } from './errors';
@@ -51,6 +52,10 @@ export interface CreatePlayerCoreOptions {
   engine: EngineAdapter;
   plugins?: Plugin[];
   dom?: Partial<PluginContext['dom']>;
+  /** Chave de spec/engine.json#drm.preference (web, tizen, webos...). Padrão: web. */
+  platform?: string;
+  /** Quais sistemas de DRM o aparelho suporta. Padrão: pergunta ao navegador (EME). */
+  probeKeySystems?: KeySystemProbe;
 }
 
 /** Cria o player headless. Não toca em DOM além do que a engine faz. */
@@ -112,7 +117,13 @@ export function createPlayerCore(options: CreatePlayerCoreOptions): Player {
       const content = parseContentConfig(input);
       dispatch({ type: 'load', content });
       try {
-        await engine.load(content);
+        await engine.load(
+          await resolveContentDrm(content, {
+            engine,
+            platform: options.platform ?? 'web',
+            probe: options.probeKeySystems ?? probeEmeKeySystems,
+          }),
+        );
         if (content.startTime) engine.seek(content.startTime);
         if (config.autoplay) await player.play();
       } catch (cause) {

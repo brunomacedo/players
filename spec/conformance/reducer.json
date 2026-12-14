@@ -442,6 +442,16 @@
       }
     },
     {
+      "name": "buffering antes do primeiro play não muda o estado (Media3 bufferiza no load)",
+      "events": [
+        { "type": "load", "contentLive": null, "hasAgeRating": false, "ageRatingSeconds": 0 },
+        { "type": "buffering" },
+        { "type": "ready", "duration": 60, "live": false },
+        { "type": "buffering" }
+      ],
+      "expect": { "snapshot": { "state": "ready", "duration": 60 } }
+    },
+    {
       "name": "buffering durante reprodução",
       "events": [
         {

@@ -11,6 +11,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@players/config": "workspace:*",
+    "@players/core": "workspace:*",
     "@players/player": "workspace:*",
     "@players/plugin-analytics": "workspace:*",
     "@players/ui": "workspace:*"

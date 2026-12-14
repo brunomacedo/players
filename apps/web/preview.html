@@ -52,6 +52,10 @@
           <div class="row">
             <button type="button" data-engine="shaka">Shaka</button><button type="button" data-engine="hlsjs">hls.js</button>
           </div>
+          <div>Conteúdo</div>
+          <div class="row">
+            <button type="button" data-content="mp4">MP4</button><button type="button" data-content="hls">HLS</button><button type="button" data-content="clearkey">DRM ClearKey</button><button type="button" data-content="widevine">Widevine</button><button type="button" data-content="playready">PlayReady</button>
+          </div>
           <div>Cor do tema</div>
           <div class="row">
             <button type="button" class="sw" data-color="#E50914" style="background:#E50914" aria-label="Vermelho"></button>
@@ -71,8 +75,9 @@
             <li>Cima até a barra, depois ◀ ▶: volta e avança 10 s.</li>
             <li>Sem mexer por 5 s, os controles somem; qualquer tecla ou toque os traz de volta.</li>
             <li>Troque a engine: o comportamento é o mesmo, porque as regras vêm da spec.</li>
+            <li>DRM: o player escolhe sozinho o sistema que o aparelho suporta. Sem nenhum, mostra erro DRM (ex.: Widevine no iPhone).</li>
           </ul>
-          <p><small>Vídeo de teste gerado (barras coloridas), sem áudio.</small></p>
+          <p><small>MP4, HLS e ClearKey são vídeos de teste locais. Widevine e PlayReady usam streams públicos de demonstração.</small></p>
         </section>
       </div>
     </main>

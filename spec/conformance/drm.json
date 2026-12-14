@@ -1,0 +1,75 @@
+{
+  "description": "Escolha do sistema de DRM: o primeiro da preferência da plataforma (spec/engine.json#drm.preference) que o conteúdo configurou E o aparelho suporta. null = erro DRM antes de carregar.",
+  "cases": [
+    {
+      "name": "Chrome com Widevine e PlayReady configurados usa Widevine",
+      "platform": "web",
+      "configured": ["widevine", "playready"],
+      "supported": ["widevine", "clearkey"],
+      "expect": "widevine"
+    },
+    {
+      "name": "Edge sem Widevine cai para PlayReady",
+      "platform": "web",
+      "configured": ["widevine", "playready"],
+      "supported": ["playready"],
+      "expect": "playready"
+    },
+    {
+      "name": "Safari usa FairPlay",
+      "platform": "web",
+      "configured": ["widevine", "playready", "fairplay"],
+      "supported": ["fairplay"],
+      "expect": "fairplay"
+    },
+    {
+      "name": "Tizen prefere PlayReady mesmo suportando os dois",
+      "platform": "tizen",
+      "configured": ["widevine", "playready"],
+      "supported": ["widevine", "playready"],
+      "expect": "playready"
+    },
+    {
+      "name": "webOS prefere PlayReady",
+      "platform": "webos",
+      "configured": ["widevine", "playready"],
+      "supported": ["playready", "widevine"],
+      "expect": "playready"
+    },
+    {
+      "name": "Android prefere Widevine",
+      "platform": "android",
+      "configured": ["playready", "widevine"],
+      "supported": ["widevine", "playready"],
+      "expect": "widevine"
+    },
+    {
+      "name": "FairPlay não existe no Android",
+      "platform": "android",
+      "configured": ["fairplay"],
+      "supported": ["widevine", "playready"],
+      "expect": null
+    },
+    {
+      "name": "só FairPlay configurado no Chrome: sem DRM possível",
+      "platform": "web",
+      "configured": ["fairplay"],
+      "supported": ["widevine", "clearkey"],
+      "expect": null
+    },
+    {
+      "name": "ClearKey (testes) quando é o único configurado",
+      "platform": "web",
+      "configured": ["clearkey"],
+      "supported": ["widevine", "clearkey"],
+      "expect": "clearkey"
+    },
+    {
+      "name": "plataforma desconhecida usa a preferência web",
+      "platform": "outra",
+      "configured": ["playready", "widevine"],
+      "supported": ["widevine", "playready"],
+      "expect": "widevine"
+    }
+  ]
+}

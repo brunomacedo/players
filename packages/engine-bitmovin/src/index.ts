@@ -19,6 +19,7 @@ export const createBitmovinEngine: EngineFactory = () => {
   };
   return {
     name: 'bitmovin',
+    capabilities: { formats: [], keySystems: [] },
     attach: () => {},
     load: async () => notImplemented(),
     play: async () => notImplemented(),

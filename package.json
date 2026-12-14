@@ -21,7 +21,7 @@
     "changeset": "changeset",
     "version": "changeset version && node scripts/sync-version.mjs",
     "android:test": "cd sdks/android && PLAYERS_JVM_ONLY=1 ./gradlew :spec:test",
-    "e2e": "pnpm build && node --test apps/web/e2e/preview.e2e.mjs"
+    "e2e": "pnpm build && node --test apps/web/e2e/preview.e2e.mjs apps/web/e2e/contract.e2e.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

@@ -1,4 +1,5 @@
-import type { ContentConfig } from '@players/config';
+import type { ContentConfig, ContentFormat } from '@players/config';
+import type { KeySystem } from '@players/spec';
 import type { PlayerError } from './errors';
 
 /**
@@ -25,8 +26,14 @@ export type EngineListener = (event: EngineEvent) => void;
  */
 export interface EngineAdapter {
   readonly name: string;
+  /**
+   * O que a engine sabe tocar. O core só pede DRM que a engine declara, e os casos de
+   * spec/conformance/engine.json rodam contra tudo o que ela declara.
+   */
+  readonly capabilities: EngineCapabilities;
   /** Liga a engine ao elemento de vídeo. Engines nativas (AVPlay) podem ignorar. */
   attach(video: HTMLVideoElement): void;
+  /** `content.drm` chega com no máximo UM sistema: o escolhido pelo core (spec/engine.json). */
   load(content: ContentConfig): Promise<void>;
   play(): Promise<void>;
   pause(): void;
@@ -35,6 +42,11 @@ export interface EngineAdapter {
   setMuted(muted: boolean): void;
   subscribe(listener: EngineListener): () => void;
   destroy(): Promise<void>;
+}
+
+export interface EngineCapabilities {
+  formats: readonly ContentFormat[];
+  keySystems: readonly KeySystem[];
 }
 
 export interface EngineOptions {

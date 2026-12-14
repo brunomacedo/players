@@ -1,0 +1,40 @@
+{
+  "description": "Contrato de engine: o que toda engine (Shaka, hls.js, AVPlay, Media3...) faz e emite, e como o DRM é escolhido. Casos em conformance/drm.json e conformance/engine.json.",
+  "commands": ["load", "play", "pause", "seek", "setVolume", "setMuted", "destroy"],
+  "events": {
+    "loading": {},
+    "ready": { "duration": "number", "live": "boolean" },
+    "playing": {},
+    "paused": {},
+    "buffering": {},
+    "time": { "currentTime": "number", "duration": "number" },
+    "volume": { "volume": "number", "muted": "boolean" },
+    "ended": {},
+    "error": { "code": "errorCode" }
+  },
+  "errorCodes": [
+    "NETWORK",
+    "DRM",
+    "DECODE",
+    "FORMAT_NOT_SUPPORTED",
+    "ENGINE_NOT_IMPLEMENTED",
+    "UNKNOWN"
+  ],
+  "drm": {
+    "keySystems": {
+      "widevine": { "eme": "com.widevine.alpha", "uuid": "edef8ba9-79d6-4ace-a3c8-27dcd51d21ed" },
+      "playready": {
+        "eme": "com.microsoft.playready",
+        "uuid": "9a04f079-9840-4286-ab92-e65be0885f95"
+      },
+      "fairplay": { "eme": "com.apple.fps", "uuid": "94ce86fb-07ff-4f43-adb8-93d2fa968ca2" },
+      "clearkey": { "eme": "org.w3.clearkey", "uuid": "e2719d58-a985-b3c9-781a-b030af78d30e" }
+    },
+    "preference": {
+      "web": ["widevine", "playready", "fairplay", "clearkey"],
+      "tizen": ["playready", "widevine", "clearkey"],
+      "webos": ["playready", "widevine", "clearkey"],
+      "android": ["widevine", "playready", "clearkey"]
+    }
+  }
+}

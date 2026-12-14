@@ -7,14 +7,27 @@ const LicenseServer = z.object({
   headers: Headers,
 });
 
-/** DRM é opcional. Informe apenas os sistemas que o conteúdo usa. */
+const Hex32 = z.string().regex(/^[0-9a-f]{32}$/);
+
+/**
+ * DRM é opcional. Informe os sistemas que o conteúdo usa; o SDK escolhe um por aparelho
+ * (spec/engine.json#drm.preference). `clearkey` serve para testes.
+ */
 export const DrmSchema = z
   .object({
     widevine: LicenseServer.optional(),
     playready: LicenseServer.optional(),
     fairplay: LicenseServer.extend({ certificateUrl: z.url() }).optional(),
+    clearkey: z
+      .object({
+        /** KID -> chave, em hexadecimal minúsculo. */
+        keys: z.record(Hex32, Hex32).refine((keys) => Object.keys(keys).length > 0, {
+          message: 'Informe ao menos uma chave.',
+        }),
+      })
+      .optional(),
   })
-  .refine((drm) => drm.widevine || drm.playready || drm.fairplay, {
+  .refine((drm) => drm.widevine || drm.playready || drm.fairplay || drm.clearkey, {
     message: 'Informe ao menos um sistema de DRM, ou remova o bloco drm.',
   });
 export type Drm = z.infer<typeof DrmSchema>;

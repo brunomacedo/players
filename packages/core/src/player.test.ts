@@ -1,4 +1,6 @@
+import { engineSpec } from '@players/spec';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PLAYER_ERROR_CODES } from './errors';
 import { createPlayerCore } from './player';
 import type { Plugin, PluginContext } from './plugin';
 import { createFakeEngine } from './testing/fake-engine';
@@ -125,5 +127,51 @@ describe('classificação indicativa (regra da spec + timers do core)', () => {
     });
     await player.load({ url, ageRating: { rating: '16' } });
     expect(player.getSnapshot().ageRatingVisible).toBe(false);
+  });
+});
+
+describe('DRM (spec/engine.json)', () => {
+  const drm = {
+    widevine: { licenseUrl: 'https://lic.example.com/wv' },
+    playready: { licenseUrl: 'https://lic.example.com/pr' },
+  };
+
+  it('códigos de erro iguais aos da spec', () => {
+    expect([...PLAYER_ERROR_CODES]).toEqual(engineSpec.errorCodes);
+  });
+
+  it('a engine recebe só o sistema escolhido pela preferência da plataforma', async () => {
+    const engine = createFakeEngine();
+    const player = createPlayerCore({
+      config: { autoplay: false },
+      engine,
+      platform: 'tizen',
+      probeKeySystems: async () => ['widevine', 'playready'],
+    });
+    await player.load({ url, drm });
+    expect(Object.keys(engine.loaded?.drm ?? {})).toEqual(['playready']);
+  });
+
+  it('sem sistema suportado vira erro DRM e a engine nem carrega', async () => {
+    const engine = createFakeEngine();
+    const player = createPlayerCore({
+      config: {},
+      engine,
+      probeKeySystems: async () => ['fairplay'],
+    });
+    await player.load({ url, drm });
+    expect(engine.calls).not.toContain('load');
+    expect(player.getSnapshot()).toMatchObject({ state: 'error', errorCode: 'DRM' });
+  });
+
+  it('sistema suportado pelo aparelho mas não pela engine não é usado', async () => {
+    const engine = createFakeEngine();
+    const player = createPlayerCore({
+      config: {},
+      engine,
+      probeKeySystems: async () => ['clearkey'],
+    });
+    await player.load({ url, drm: { clearkey: { keys: { ['a'.repeat(32)]: 'b'.repeat(32) } } } });
+    expect(player.getSnapshot().errorCode).toBe('DRM');
   });
 });

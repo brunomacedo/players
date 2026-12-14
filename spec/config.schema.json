@@ -71,6 +71,7 @@
         "startTime": { "type": "number", "minimum": 0 },
         "drm": {
           "type": "object",
+          "description": "Sistemas de DRM do conteúdo. O SDK usa um por aparelho: o primeiro de spec/engine.json#drm.preference que estiver aqui e for suportado. clearkey é para testes.",
           "minProperties": 1,
           "properties": {
             "widevine": { "$ref": "#/$defs/licenseServer" },
@@ -79,6 +80,19 @@
               "allOf": [{ "$ref": "#/$defs/licenseServer" }],
               "required": ["certificateUrl"],
               "properties": { "certificateUrl": { "$ref": "#/$defs/url" } }
+            },
+            "clearkey": {
+              "type": "object",
+              "required": ["keys"],
+              "properties": {
+                "keys": {
+                  "type": "object",
+                  "description": "KID -> chave, em hexadecimal minúsculo (32 caracteres cada).",
+                  "minProperties": 1,
+                  "propertyNames": { "pattern": "^[0-9a-f]{32}$" },
+                  "additionalProperties": { "type": "string", "pattern": "^[0-9a-f]{32}$" }
+                }
+              }
             }
           }
         },

@@ -12,6 +12,7 @@ export function createFakeEngine(): FakeEngine {
   const listeners = new Set<EngineListener>();
   const engine: FakeEngine = {
     name: 'fake',
+    capabilities: { formats: ['hls', 'dash', 'mp4'], keySystems: ['widevine', 'playready'] },
     calls: [],
     loaded: null,
     emit: (event) => {

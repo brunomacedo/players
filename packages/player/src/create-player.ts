@@ -56,6 +56,7 @@ export async function createPlayer(
     engine,
     plugins: options.plugins ?? [],
     dom: { video, adContainer },
+    platform,
   });
 
   const ui = mountPlayerUi({
