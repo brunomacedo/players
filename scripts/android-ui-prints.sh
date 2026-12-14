@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# Copia do emulador os prints do UiParityTest (spec/conformance/ui.json desenhado pelo Compose)
-# para sdks/android/build/ui-prints. Usado pela CI; roda também local com um emulador ligado.
+# Junta os prints do UiParityTest (spec/conformance/ui.json desenhado pelo Compose) em
+# sdks/android/build/ui-prints. O AGP já os copia do aparelho para
+# player/build/outputs/connected_android_test_additional_output ao fim de connectedDebugAndroidTest.
 set -uo pipefail
-out="$(cd "$(dirname "$0")/.." && pwd)/sdks/android/build/ui-prints"
+android="$(cd "$(dirname "$0")/.." && pwd)/sdks/android"
+out="$android/build/ui-prints"
 mkdir -p "$out"
-files=$(adb shell ls /data/local/tmp/players-ui/ 2>/dev/null | tr -d '\r')
-for f in $files; do
-  adb pull "/data/local/tmp/players-ui/$f" "$out/$f" >/dev/null
-done
+find "$android/player/build/outputs" -name 'ui-*.png' -exec cp {} "$out/" \; 2>/dev/null
 echo "Prints do Android em $out:"
 ls "$out"

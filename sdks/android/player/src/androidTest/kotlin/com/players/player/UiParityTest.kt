@@ -141,15 +141,18 @@ class UiParityTest(private val index: Int, private val caseName: String) {
         savePrint(rule.onNodeWithTag("frame").captureToImage().asAndroidBitmap())
     }
 
+    /**
+     * O AGP passa `additionalTestOutputDir` e copia o que estiver lá para
+     * player/build/outputs/connected_android_test_additional_output (antes de desinstalar o teste).
+     */
     private fun savePrint(bitmap: Bitmap) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val dir = instrumentation.targetContext.getExternalFilesDir(null) ?: return
+        val dir = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir")?.let(::File)
+            ?: instrumentation.targetContext.getExternalFilesDir(null)
+            ?: return
+        dir.mkdirs()
         val file = File(dir, "ui-%02d.png".format(index))
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        // O app de teste é desinstalado no fim: o shell copia para fora antes.
-        for (command in listOf("mkdir -p /data/local/tmp/players-ui", "cp ${file.absolutePath} /data/local/tmp/players-ui/")) {
-            val output = instrumentation.uiAutomation.executeShellCommand(command)
-            android.os.ParcelFileDescriptor.AutoCloseInputStream(output).use { it.readBytes() }
-        }
+        android.util.Log.i("PlayersUi", "print salvo em ${file.absolutePath}")
     }
 }
