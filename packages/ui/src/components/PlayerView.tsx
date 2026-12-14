@@ -1,10 +1,18 @@
 import type { PlayerConfig } from '@players/config';
 import type { Player } from '@players/core';
 import { createFocusGrid, type FocusGrid, type NavKey } from '@players/navigation';
+import {
+  activateControl,
+  type Context,
+  choose,
+  decideInput,
+  evaluate,
+  getStrings,
+  layout,
+  type UiCommand,
+  uiContext,
+} from '@players/spec';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { activate, decideInput, type UiCommand } from '../input-rules';
-import { CONTROL_LAYOUT, type ControlId, INITIAL_FOCUS, isControlEnabled } from '../layout';
-import { getStrings } from '../strings';
 import { useSnapshot } from '../use-snapshot';
 import { AgeRatingBadge } from './AgeRatingBadge';
 import { Controls } from './Controls';
@@ -17,37 +25,58 @@ export interface PlayerViewProps {
   onExit(): void;
 }
 
-/** Camadas sobre o vídeo: logo, classificação, carregando, erro, anúncio e controles. */
+/**
+ * Desenha o player a partir da spec: overlays, controles e visibilidade (spec/layout.json)
+ * e entrada D-PAD (spec/input.json). Este componente só executa comandos.
+ */
 export function PlayerView({ player, config, bindKeys, onExit }: PlayerViewProps) {
   const snapshot = useSnapshot(player);
   const strings = getStrings(config.locale);
   const [controlsVisible, setControlsVisible] = useState(true);
-  const [focused, setFocused] = useState<string | null>(INITIAL_FOCUS);
+  const [focused, setFocused] = useState<string | null>(layout.initialFocus);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const snapshotRef = useRef(snapshot);
-  snapshotRef.current = snapshot;
+
+  // Estado mais recente para os callbacks de tecla e timers.
+  const live = useRef({ snapshot, controlsVisible });
+  live.current = { snapshot, controlsVisible };
+  const focusedRef = useRef<string | null>(layout.initialFocus);
+  const ctxNow = (): Context =>
+    uiContext({
+      snapshot: live.current.snapshot,
+      config,
+      controlsVisible: live.current.controlsVisible,
+      focused: focusedRef.current,
+    });
 
   const grid: FocusGrid = useMemo(
     () =>
       createFocusGrid({
-        layout: CONTROL_LAYOUT,
-        initial: INITIAL_FOCUS,
-        isEnabled: (id) => isControlEnabled(id, snapshotRef.current),
+        layout: layout.rows,
+        initial: layout.initialFocus,
+        isEnabled: (id) => {
+          const control = layout.controls[id];
+          const ctx = ctxNow();
+          return Boolean(
+            control && evaluate(control.visible, ctx) && evaluate(control.enabled, ctx),
+          );
+        },
       }),
     [],
   );
 
-  // Se o controle focado sumiu (ex.: começou um anúncio), move o foco para um válido.
+  // Se o controle focado ficou indisponível (ex.: começou um anúncio), move o foco.
   useEffect(() => {
     setFocused(grid.ensureValid());
   });
+  focusedRef.current = grid.current;
 
   const scheduleHide = () => {
     clearTimeout(hideTimer.current);
+    const seconds = Number(choose(layout.controlsVisibility.autoHideAfterSeconds, ctxNow()));
     hideTimer.current = setTimeout(() => {
-      const s = snapshotRef.current;
-      if (s.state === 'playing') setControlsVisible(false);
-    }, config.controlsHideAfterSeconds * 1000);
+      if (!evaluate(layout.controlsVisibility.forceVisibleWhen, ctxNow()))
+        setControlsVisible(false);
+    }, seconds * 1000);
   };
 
   const run = (commands: UiCommand[]) => {
@@ -71,7 +100,7 @@ export function PlayerView({ player, config, bindKeys, onExit }: PlayerViewProps
           player.pause();
           break;
         case 'seekBy':
-          player.seekBy(command.seconds);
+          player.seekBy(command.steps * config.seekStepSeconds);
           break;
         case 'moveFocus':
           grid.move(command.direction);
@@ -83,11 +112,8 @@ export function PlayerView({ player, config, bindKeys, onExit }: PlayerViewProps
       }
     }
   };
-
   const runRef = useRef(run);
   runRef.current = run;
-  const visibleRef = useRef(controlsVisible);
-  visibleRef.current = controlsVisible;
 
   useEffect(
     () =>
@@ -95,9 +121,9 @@ export function PlayerView({ player, config, bindKeys, onExit }: PlayerViewProps
         runRef.current(
           decideInput({
             key,
-            snapshot: snapshotRef.current,
+            snapshot: live.current.snapshot,
             config,
-            controlsVisible: visibleRef.current,
+            controlsVisible: live.current.controlsVisible,
             focused: grid.current,
           }),
         ),
@@ -105,53 +131,53 @@ export function PlayerView({ player, config, bindKeys, onExit }: PlayerViewProps
     [bindKeys, config, grid],
   );
 
-  // Controles sempre visíveis quando não está tocando (pausado, fim, erro...).
+  const ctx = uiContext({ snapshot, config, controlsVisible, focused });
+  const forceVisible = evaluate(layout.controlsVisibility.forceVisibleWhen, ctx);
+
+  // Controles sempre visíveis quando a spec manda (ex.: pausado); senão, auto-esconder.
   useEffect(() => {
-    if (snapshot.state !== 'playing') setControlsVisible(true);
+    if (forceVisible) setControlsVisible(true);
     else scheduleHide();
-  }, [snapshot.state]);
+  }, [forceVisible]);
 
   useEffect(() => () => clearTimeout(hideTimer.current), []);
 
-  const showControls = config.modules.controls && controlsVisible && snapshot.state !== 'error';
-  const onFocus = (id: ControlId) => {
+  const showControls = controlsVisible && !evaluate(layout.controlsVisibility.hiddenWhen, ctx);
+  const visibleOverlays = new Set(
+    layout.overlays.filter((o) => evaluate(o.visible, ctx)).map((o) => o.id),
+  );
+  const onFocus = (id: string) => {
     if (grid.focus(id)) setFocused(id);
   };
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: mouse só revela os controles; teclado/D-PAD é tratado globalmente em mount.tsx.
+    // biome-ignore lint/a11y/noStaticElementInteractions: mouse só revela os controles; D-PAD vem de mount.tsx.
     <div
       class={`pl-overlay${showControls ? ' pl-overlay--controls' : ''}`}
       onMouseMove={() => run([{ type: 'showControls' }])}
     >
-      {config.theme.logoUrl && <img class="pl-logo" src={config.theme.logoUrl} alt="" />}
-
-      {snapshot.ageRatingVisible && snapshot.content?.ageRating && (
+      {visibleOverlays.has('logo') && <img class="pl-logo" src={config.theme.logoUrl} alt="" />}
+      {visibleOverlays.has('ageRating') && snapshot.content?.ageRating && (
         <AgeRatingBadge rating={snapshot.content.ageRating} strings={strings} />
       )}
-
-      {snapshot.adActive && <div class="pl-ad-label">{strings.ad}</div>}
-
-      {(snapshot.state === 'loading' || snapshot.state === 'buffering') && (
-        <div class="pl-spinner" role="progressbar" />
-      )}
-
-      {snapshot.state === 'error' && (
+      {visibleOverlays.has('adLabel') && <div class="pl-ad-label">{strings.ad}</div>}
+      {visibleOverlays.has('spinner') && <div class="pl-spinner" role="progressbar" />}
+      {visibleOverlays.has('error') && (
         <div class="pl-error" role="alert">
           {strings.error}
-          {snapshot.error && <small class="pl-error__code">{snapshot.error.code}</small>}
+          {snapshot.errorCode && <small class="pl-error__code">{snapshot.errorCode}</small>}
         </div>
       )}
 
       {showControls && (
         <Controls
           snapshot={snapshot}
+          ctx={ctx}
           strings={strings}
           focused={focused}
-          isEnabled={(id) => isControlEnabled(id, snapshot)}
           onActivate={(id) => {
             onFocus(id);
-            run([{ type: 'showControls' }, ...activate(id, config.seekStepSeconds)]);
+            run([{ type: 'showControls' }, ...activateControl(id, ctx)]);
           }}
           onFocus={onFocus}
           onSeek={(seconds) => player.seek(seconds)}

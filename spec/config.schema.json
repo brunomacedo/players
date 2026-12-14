@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "players/config.schema.json",
+  "title": "Players config",
+  "description": "Config do player (por cliente) e do conteúdo (por load). Defaults ficam aqui; todo SDK aplica os mesmos.",
+  "$defs": {
+    "hexColor": { "type": "string", "pattern": "^#([0-9a-fA-F]{6})$" },
+    "url": { "type": "string", "format": "uri" },
+    "headers": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "default": {}
+    },
+    "licenseServer": {
+      "type": "object",
+      "required": ["licenseUrl"],
+      "properties": {
+        "licenseUrl": { "$ref": "#/$defs/url" },
+        "headers": { "$ref": "#/$defs/headers" }
+      }
+    },
+    "playerConfig": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": { "const": 1, "default": 1 },
+        "engine": {
+          "enum": ["shaka", "hlsjs", "bitmovin", "avplay", "media3"],
+          "default": "shaka",
+          "description": "Engine de reprodução. Cada SDK aceita as engines da sua plataforma (web: shaka, hlsjs, bitmovin, avplay; android: media3)."
+        },
+        "engineOptions": { "type": "object", "default": {} },
+        "theme": {
+          "type": "object",
+          "default": {},
+          "properties": {
+            "primaryColor": { "$ref": "#/$defs/hexColor", "default": "#E50914" },
+            "backgroundColor": { "$ref": "#/$defs/hexColor", "default": "#000000" },
+            "textColor": { "$ref": "#/$defs/hexColor", "default": "#FFFFFF" },
+            "logoUrl": { "$ref": "#/$defs/url" }
+          }
+        },
+        "modules": {
+          "type": "object",
+          "default": {},
+          "properties": {
+            "controls": { "type": "boolean", "default": true },
+            "ageRating": { "type": "boolean", "default": true },
+            "ads": { "type": "boolean", "default": false },
+            "analytics": { "type": "boolean", "default": false }
+          }
+        },
+        "locale": { "type": "string", "default": "pt-BR" },
+        "autoplay": { "type": "boolean", "default": true },
+        "controlsHideAfterSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60,
+          "default": 5
+        },
+        "seekStepSeconds": { "type": "integer", "minimum": 1, "maximum": 120, "default": 10 }
+      }
+    },
+    "contentConfig": {
+      "type": "object",
+      "required": ["url"],
+      "properties": {
+        "url": { "$ref": "#/$defs/url" },
+        "format": { "enum": ["hls", "dash", "mp4"] },
+        "title": { "type": "string" },
+        "live": { "type": "boolean" },
+        "startTime": { "type": "number", "minimum": 0 },
+        "drm": {
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "widevine": { "$ref": "#/$defs/licenseServer" },
+            "playready": { "$ref": "#/$defs/licenseServer" },
+            "fairplay": {
+              "allOf": [{ "$ref": "#/$defs/licenseServer" }],
+              "required": ["certificateUrl"],
+              "properties": { "certificateUrl": { "$ref": "#/$defs/url" } }
+            }
+          }
+        },
+        "ageRating": {
+          "type": "object",
+          "required": ["rating"],
+          "properties": {
+            "system": { "const": "BR", "default": "BR" },
+            "rating": { "enum": ["L", "10", "12", "14", "16", "18"] },
+            "descriptors": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "default": []
+            },
+            "displaySeconds": { "type": "integer", "minimum": 1, "maximum": 60, "default": 10 }
+          }
+        },
+        "ads": { "type": "object" },
+        "metadata": { "type": "object", "default": {} }
+      }
+    }
+  }
+}

@@ -3,7 +3,7 @@ import type { Player } from '@players/core';
 import { type NavKey, toNavKey } from '@players/navigation';
 import { render } from 'preact';
 import { PlayerView } from './components/PlayerView';
-import { themeToCssVars } from './theme';
+import { applyTokens } from './tokens';
 
 export interface MountUiOptions {
   /** Elemento que contém o `<video>`. A UI é desenhada por cima dele. */
@@ -29,9 +29,10 @@ export function mountPlayerUi({
   onExit = () => {},
 }: MountUiOptions): MountedUi {
   root.classList.add('pl-root');
-  for (const [name, value] of Object.entries(themeToCssVars(config.theme))) {
-    root.style.setProperty(name, value);
-  }
+  // Tamanhos da spec escalados pela altura do player; recalcula ao redimensionar.
+  const resize = () => applyTokens(root, config.theme);
+  resize();
+  window.addEventListener('resize', resize);
 
   const layer = document.createElement('div');
   layer.className = 'pl-ui';
@@ -59,6 +60,7 @@ export function mountPlayerUi({
     pressKey: (key) => keyHandler?.(key),
     unmount() {
       keyTarget.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', resize);
       render(null, layer);
       layer.remove();
       root.classList.remove('pl-root');

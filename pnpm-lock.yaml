@@ -59,6 +59,9 @@ importers:
       '@players/config':
         specifier: workspace:*
         version: link:../config
+      '@players/spec':
+        specifier: workspace:*
+        version: link:../spec
 
   packages/engine-avplay:
     dependencies:
@@ -102,7 +105,11 @@ importers:
         specifier: 5.3.8
         version: 5.3.8
 
-  packages/navigation: {}
+  packages/navigation:
+    dependencies:
+      '@players/spec':
+        specifier: workspace:*
+        version: link:../spec
 
   packages/player:
     dependencies:
@@ -127,15 +134,23 @@ importers:
       '@players/navigation':
         specifier: workspace:*
         version: link:../navigation
+      '@players/spec':
+        specifier: workspace:*
+        version: link:../spec
       '@players/ui':
         specifier: workspace:*
         version: link:../ui
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
   packages/plugin-analytics:
     dependencies:
       '@players/core':
         specifier: workspace:*
         version: link:../core
+
+  packages/spec: {}
 
   packages/ui:
     dependencies:
@@ -148,6 +163,9 @@ importers:
       '@players/navigation':
         specifier: workspace:*
         version: link:../navigation
+      '@players/spec':
+        specifier: workspace:*
+        version: link:../spec
       preact:
         specifier: 11.3.0
         version: 11.3.0

@@ -2,7 +2,7 @@
   "name": "@players/core",
   "version": "0.1.0",
   "private": true,
-  "description": "Core headless do player: estado, regras de negócio, contrato de engine e sistema de plugins. Sem DOM de UI.",
+  "description": "Core headless do player: executa a máquina de estados da spec, contrato de engine e sistema de plugins. Sem DOM de UI.",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -12,6 +12,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@players/config": "workspace:*"
+    "@players/config": "workspace:*",
+    "@players/spec": "workspace:*"
   }
 }

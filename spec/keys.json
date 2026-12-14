@@ -1,0 +1,81 @@
+{
+  "logical": [
+    "up",
+    "down",
+    "left",
+    "right",
+    "enter",
+    "back",
+    "playPause",
+    "play",
+    "pause",
+    "stop",
+    "fastForward",
+    "rewind"
+  ],
+  "browser": {
+    "byKey": {
+      "ArrowUp": "up",
+      "ArrowDown": "down",
+      "ArrowLeft": "left",
+      "ArrowRight": "right",
+      "Enter": "enter",
+      " ": "playPause",
+      "Escape": "back",
+      "Backspace": "back",
+      "GoBack": "back",
+      "BrowserBack": "back",
+      "MediaPlayPause": "playPause",
+      "MediaPlay": "play",
+      "MediaPause": "pause",
+      "MediaStop": "stop",
+      "MediaFastForward": "fastForward",
+      "MediaRewind": "rewind"
+    },
+    "byKeyCode": {
+      "37": "left",
+      "38": "up",
+      "39": "right",
+      "40": "down",
+      "13": "enter",
+      "8": "back",
+      "27": "back",
+      "10009": "back",
+      "461": "back",
+      "10252": "playPause",
+      "415": "play",
+      "19": "pause",
+      "413": "stop",
+      "417": "fastForward",
+      "412": "rewind"
+    }
+  },
+  "tizen": {
+    "registerKeys": [
+      "MediaPlayPause",
+      "MediaPlay",
+      "MediaPause",
+      "MediaStop",
+      "MediaFastForward",
+      "MediaRewind"
+    ]
+  },
+  "android": {
+    "byKeyCode": {
+      "KEYCODE_DPAD_UP": "up",
+      "KEYCODE_DPAD_DOWN": "down",
+      "KEYCODE_DPAD_LEFT": "left",
+      "KEYCODE_DPAD_RIGHT": "right",
+      "KEYCODE_DPAD_CENTER": "enter",
+      "KEYCODE_ENTER": "enter",
+      "KEYCODE_BACK": "back",
+      "KEYCODE_ESCAPE": "back",
+      "KEYCODE_MEDIA_PLAY_PAUSE": "playPause",
+      "KEYCODE_MEDIA_PLAY": "play",
+      "KEYCODE_MEDIA_PAUSE": "pause",
+      "KEYCODE_MEDIA_STOP": "stop",
+      "KEYCODE_MEDIA_FAST_FORWARD": "fastForward",
+      "KEYCODE_MEDIA_REWIND": "rewind"
+    }
+  }
+}

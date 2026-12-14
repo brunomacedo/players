@@ -1,0 +1,12 @@
+{
+  "play": "Reproduzir",
+  "pause": "Pausar",
+  "rewind": "Voltar",
+  "forward": "Avançar",
+  "seekbar": "Progresso",
+  "live": "AO VIVO",
+  "ad": "Publicidade",
+  "error": "Não foi possível reproduzir este conteúdo.",
+  "ageRatingFree": "Livre",
+  "ageRatingYears": "Não recomendado para menores de {age} anos"
+}

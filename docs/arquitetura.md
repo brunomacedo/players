@@ -1,57 +1,72 @@
 # Arquitetura
 
-## Visão geral
+## Ideia central: spec + SDKs nativos + conformidade
 
 ```
-            ┌──────────────── apps (shells finos) ────────────────┐
-            │  web (Vite)   tizen   webos   androidtv (WebView)   │
-            └──────────────────────────┬──────────────────────────┘
-                                       │ createPlayer(container, options)
-                              ┌────────▼────────┐
-                              │ @players/player │  junta tudo, detecta plataforma
-                              └─┬──────┬──────┬─┘
-                 ┌──────────────┘      │      └───────────────┐
-         ┌───────▼──────┐     ┌────────▼───────┐     ┌────────▼────────┐
-         │ @players/ui  │     │ @players/core  │     │ engine-* (lazy) │
-         │ Preact, CSS, │────▶│ reducer, state │◀────│ Shaka, hls.js,  │
-         │ input-rules  │     │ plugins        │     │ Bitmovin, AVPlay│
-         └──────┬───────┘     └────────┬───────┘     └─────────────────┘
-                │                      │
-      ┌─────────▼──────────┐  ┌────────▼─────────┐
-      │ @players/navigation│  │ @players/config  │  schemas zod = tipos
-      └────────────────────┘  └──────────────────┘
+                    ┌──────────────────────────────┐
+                    │  spec/  (JSON, sem código)   │  fonte da verdade
+                    │  config · estados · layout   │
+                    │  D-PAD · tema · textos ·     │
+                    │  classificação · teclas      │
+                    └───────┬──────────────┬───────┘
+                            │              │
+        spec/conformance/   │  mesmos      │  casos de teste
+        (casos JSON)        │  arquivos    │
+                ┌───────────▼───┐      ┌───▼─────────────────┐
+                │  SDK web (TS) │      │ SDK Android (Kotlin)│
+                │  Preact UI    │      │ Compose for TV UI   │
+                │  Shaka/hls.js │      │ Media3 / ExoPlayer  │
+                └───┬───────────┘      └───┬─────────────────┘
+                    │                      │
+          web · Samsung Tizen · LG webOS   Android TV / Google TV
 ```
 
-## Fluxo de dados (unidirecional)
+- **Spec** diz _o que_ acontece: qual estado depois de cada evento, o que cada tecla faz, quais controles existem e quando aparecem, tamanhos, cores da classificação, textos.
+- **SDK** diz _como_ em cada plataforma: decodificar e desenhar com a tecnologia nativa (MSE/EME no navegador, ExoPlayer no Android).
+- **Conformidade**: cada SDK tem um runner que executa `spec/conformance/*.json`. Se a spec muda, os SDKs que ainda não acompanharam ficam vermelhos na CI.
 
-1. A **engine** emite `EngineEvent` (`ready`, `playing`, `time`, `error`...).
-2. O **core** passa cada evento pelo `reduce(snapshot, action)` (função pura em `core/src/state.ts`) e gera um novo `PlayerSnapshot`.
-3. A **UI** se inscreve no snapshot e só desenha. Ela nunca guarda estado de reprodução.
-4. Teclas viram `NavKey` (`navigation/keys.ts`), que passam por `decideInput()` (`ui/input-rules.ts`) e viram comandos (`togglePlay`, `seekBy`, `moveFocus`, `exit`...).
-5. **Plugins** observam `player.on('action' | 'statechange')` e podem disparar ações próprias (`adBreakStart`, `ageRatingShow`...).
+Por que não um core compilado único (Rust/C para todos)? Exigiria toolchains nativas por plataforma e WebAssembly em TVs antigas, que é instável. Dados + interpretador pequeno por SDK é mais leve, mais rápido nas TVs e mais simples para IAs manterem.
 
-Como estado e regras são funções puras, quase tudo é testável sem navegador.
+## SDK web (packages/)
 
-## Por que assim
+```
+apps/web · tizen · webos (shells finos)
+          │ createPlayer(container, options)
+   @players/player ── detecta plataforma, junta tudo
+     ├── @players/ui ─────── desenha a partir de spec/layout.json e spec/theme.json
+     ├── @players/core ───── executa spec/state-machine.json, timers, plugins
+     ├── engine-* (lazy) ─── Shaka, hls.js, Bitmovin, AVPlay
+     ├── @players/navigation  spec/keys.json + algoritmo da grade de foco
+     ├── @players/config ─── zod espelhando spec/config.schema.json
+     └── @players/spec ───── interpretador: condições, estados, entrada
+```
 
-- **TypeScript em tudo**: as quatro plataformas iniciais rodam um navegador (Tizen e webOS são web apps; Android TV usa WebView). Um bundle só garante que layout, navegação e regras sejam idênticos e saiam juntos.
-- **Core headless + adapters**: trocar Shaka por hls.js ou Bitmovin é mudar `engine` na config. Nenhum código fora de `engine-*` conhece a biblioteca.
-- **Preact**: ~4 kB, API conhecida (React), roda bem em TVs fracas.
-- **Layout fixo**: o cliente muda só cores e logo. Isso mantém a navegação D-PAD previsível (uma grade fixa) e igual em todo lugar.
-- **zod**: o schema é ao mesmo tempo validação em runtime (config vem do cliente) e fonte dos tipos.
-- **Sem build por pacote**: pacotes exportam `src/index.ts`; só o app compila. Menos configuração, menos lugares para errar.
+Fluxo (unidirecional):
 
-## Módulos (plugins)
+1. A **engine** emite eventos (`ready`, `playing`, `time`, `error`...).
+2. O **core** aplica o evento pela spec (`applyEvent`) e recebe o novo snapshot + efeitos (timers).
+3. A **UI** se inscreve no snapshot e só desenha.
+4. Teclas viram teclas lógicas (`spec/keys.json`), passam por `decideInput` (`spec/input.json`) e viram comandos.
+5. **Plugins** de fornecedor (ads, analytics) observam eventos e podem disparar `adBreakStart`/`adBreakEnd`.
 
-Um plugin é `{ name, setup(ctx) => cleanup }`. Se `name` é chave de `config.modules` e está `false`, ele não é registrado.
+## SDK Android (planejado)
 
-| Módulo      | Padrão    | Implementação                                       |
-| ----------- | --------- | --------------------------------------------------- |
-| `controls`  | ligado    | UI (`PlayerView`)                                   |
-| `ageRating` | ligado    | `core/src/plugins/age-rating.ts`                    |
-| `ads`       | desligado | plugin do fornecedor escolhido (veja `anuncios.md`) |
-| `analytics` | desligado | `@players/plugin-analytics` + sink do cliente       |
+Kotlin, biblioteca Android (AAR):
+
+- `spec` (JVM puro): o mesmo interpretador em Kotlin + runner de conformidade (roda na CI sem emulador).
+- `player`: Media3/ExoPlayer como engine (Widevine L1, decodificação nativa).
+- `ui`: Compose for TV, desenhando a partir de `spec/layout.json` e `spec/theme.json`.
+- A spec entra no AAR como asset na hora do build.
+
+## Módulos
+
+| Módulo      | Padrão    | Onde                                                  |
+| ----------- | --------- | ----------------------------------------------------- |
+| `controls`  | ligado    | regra em `spec/layout.json` (`hiddenWhen`)            |
+| `ageRating` | ligado    | regra em `spec/state-machine.json` (evento `playing`) |
+| `ads`       | desligado | plugin do fornecedor escolhido (veja `anuncios.md`)   |
+| `analytics` | desligado | plugin + sink do cliente                              |
 
 ## Erros
 
-Toda engine converte erros nativos para `PlayerError` com `code` normalizado (`NETWORK`, `DRM`, `DECODE`, `FORMAT_NOT_SUPPORTED`, `ENGINE_NOT_IMPLEMENTED`, `UNKNOWN`). A UI mostra uma mensagem única e o código.
+Toda engine converte erros nativos para um `code` normalizado (`NETWORK`, `DRM`, `DECODE`, `FORMAT_NOT_SUPPORTED`, `ENGINE_NOT_IMPLEMENTED`, `UNKNOWN`), que vai para `snapshot.errorCode`.

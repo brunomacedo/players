@@ -1,6 +1,6 @@
 # Configuração
 
-Duas configs, ambas validadas por zod (`packages/config`). Erros de validação lançam `ConfigError` com mensagem legível.
+Duas configs, definidas em `spec/config.schema.json` (fonte) e validadas no SDK web por zod (`packages/config`). Erros de validação lançam `ConfigError` com mensagem legível.
 
 ## Config do player (por cliente)
 
@@ -8,7 +8,7 @@ Passada em `createPlayer(container, { config })`. Todos os campos são opcionais
 
 ```ts
 {
-  engine: 'shaka',              // 'shaka' | 'hlsjs' | 'bitmovin' | 'avplay'
+  engine: 'shaka',              // web: 'shaka' | 'hlsjs' | 'bitmovin' | 'avplay'; Android: 'media3'
   engineOptions: {},            // repassado cru à engine, ex.: { shaka: {...} }, { hlsjs: {...} }
   theme: {
     primaryColor: '#E50914',    // #RRGGBB

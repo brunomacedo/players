@@ -1,3 +1,5 @@
+import { keys } from '@players/spec';
+
 export type Platform = 'web' | 'tizen' | 'webos' | 'androidtv';
 
 interface TvGlobals {
@@ -40,21 +42,11 @@ export function exitApp(platform: Platform): void {
   }
 }
 
-/** Teclas de mídia que o Tizen só entrega ao app se forem registradas. */
-const TIZEN_MEDIA_KEYS = [
-  'MediaPlayPause',
-  'MediaPlay',
-  'MediaPause',
-  'MediaStop',
-  'MediaFastForward',
-  'MediaRewind',
-];
-
-/** Prepara o controle remoto da plataforma. Chamado uma vez pelo `createPlayer`. */
+/** Prepara o controle remoto (Tizen só entrega teclas de mídia registradas: spec/keys.json). */
 export function setupRemoteKeys(platform: Platform): void {
   if (platform !== 'tizen') return;
   try {
-    globals().tizen?.tvinputdevice?.registerKeyBatch(TIZEN_MEDIA_KEYS);
+    globals().tizen?.tvinputdevice?.registerKeyBatch(keys.tizen.registerKeys);
   } catch {
     // Fora de uma TV real (ex.: emulador sem privilégio) as teclas de mídia ficam indisponíveis.
   }

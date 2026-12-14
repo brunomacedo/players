@@ -1,0 +1,58 @@
+{
+  "description": "Tecla física -> tecla lógica. Browser: procura por key, depois por keyCode.",
+  "browser": [
+    {
+      "key": "ArrowLeft",
+      "keyCode": 37,
+      "expect": "left"
+    },
+    {
+      "key": "Unidentified",
+      "keyCode": 10009,
+      "expect": "back"
+    },
+    {
+      "key": "",
+      "keyCode": 461,
+      "expect": "back"
+    },
+    {
+      "key": "MediaPlayPause",
+      "keyCode": 179,
+      "expect": "playPause"
+    },
+    {
+      "key": "Unidentified",
+      "keyCode": 415,
+      "expect": "play"
+    },
+    {
+      "key": " ",
+      "keyCode": 32,
+      "expect": "playPause"
+    },
+    {
+      "key": "a",
+      "keyCode": 65,
+      "expect": null
+    }
+  ],
+  "android": [
+    {
+      "keyCode": "KEYCODE_DPAD_CENTER",
+      "expect": "enter"
+    },
+    {
+      "keyCode": "KEYCODE_BACK",
+      "expect": "back"
+    },
+    {
+      "keyCode": "KEYCODE_MEDIA_FAST_FORWARD",
+      "expect": "fastForward"
+    },
+    {
+      "keyCode": "KEYCODE_VOLUME_UP",
+      "expect": null
+    }
+  ]
+}

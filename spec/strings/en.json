@@ -1,0 +1,12 @@
+{
+  "play": "Play",
+  "pause": "Pause",
+  "rewind": "Rewind",
+  "forward": "Forward",
+  "seekbar": "Progress",
+  "live": "LIVE",
+  "ad": "Advertisement",
+  "error": "This content could not be played.",
+  "ageRatingFree": "General audiences",
+  "ageRatingYears": "Not recommended for under {age}"
+}

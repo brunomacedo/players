@@ -1,0 +1,150 @@
+{
+  "description": "Validação e defaults de spec/config.schema.json. expect é parcial.",
+  "cases": [
+    {
+      "name": "config vazia recebe defaults",
+      "target": "player",
+      "input": {},
+      "valid": true,
+      "expect": {
+        "engine": "shaka",
+        "locale": "pt-BR",
+        "autoplay": true,
+        "controlsHideAfterSeconds": 5,
+        "seekStepSeconds": 10,
+        "theme": {
+          "primaryColor": "#E50914",
+          "backgroundColor": "#000000",
+          "textColor": "#FFFFFF"
+        },
+        "modules": {
+          "controls": true,
+          "ageRating": true,
+          "ads": false,
+          "analytics": false
+        }
+      }
+    },
+    {
+      "name": "valores do cliente são mantidos e o resto completado",
+      "target": "player",
+      "input": {
+        "theme": {
+          "primaryColor": "#00FF00"
+        },
+        "modules": {
+          "ads": true
+        }
+      },
+      "valid": true,
+      "expect": {
+        "theme": {
+          "primaryColor": "#00FF00",
+          "textColor": "#FFFFFF"
+        },
+        "modules": {
+          "ads": true,
+          "controls": true
+        }
+      }
+    },
+    {
+      "name": "cor inválida",
+      "target": "player",
+      "input": {
+        "theme": {
+          "primaryColor": "red"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "engine desconhecida",
+      "target": "player",
+      "input": {
+        "engine": "videojs"
+      },
+      "valid": false
+    },
+    {
+      "name": "passo de seek fora do limite",
+      "target": "player",
+      "input": {
+        "seekStepSeconds": 0
+      },
+      "valid": false
+    },
+    {
+      "name": "conteúdo mínimo",
+      "target": "content",
+      "input": {
+        "url": "https://cdn.example.com/a.m3u8"
+      },
+      "valid": true,
+      "expect": {
+        "metadata": {}
+      }
+    },
+    {
+      "name": "defaults da classificação indicativa",
+      "target": "content",
+      "input": {
+        "url": "https://cdn.example.com/a.mpd",
+        "ageRating": {
+          "rating": "14",
+          "descriptors": ["Violência"]
+        }
+      },
+      "valid": true,
+      "expect": {
+        "ageRating": {
+          "system": "BR",
+          "rating": "14",
+          "descriptors": ["Violência"],
+          "displaySeconds": 10
+        }
+      }
+    },
+    {
+      "name": "classificação fora da tabela",
+      "target": "content",
+      "input": {
+        "url": "https://cdn.example.com/a.mpd",
+        "ageRating": {
+          "rating": "13"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "bloco drm vazio",
+      "target": "content",
+      "input": {
+        "url": "https://cdn.example.com/a.mpd",
+        "drm": {}
+      },
+      "valid": false
+    },
+    {
+      "name": "FairPlay exige certificado",
+      "target": "content",
+      "input": {
+        "url": "https://cdn.example.com/a.m3u8",
+        "drm": {
+          "fairplay": {
+            "licenseUrl": "https://lic.example.com"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "url obrigatória",
+      "target": "content",
+      "input": {
+        "title": "x"
+      },
+      "valid": false
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "rules": [
+    {
+      "when": {
+        "all": [{ "key": "back" }, { "controlsVisible": true }, { "activelyPlaying": true }]
+      },
+      "do": [{ "type": "hideControls" }]
+    },
+    { "when": { "key": "back" }, "do": [{ "type": "exit" }] },
+    {
+      "when": { "key": "playPause" },
+      "do": [{ "type": "showControls" }, { "type": "togglePlay" }]
+    },
+    { "when": { "key": "play" }, "do": [{ "type": "showControls" }, { "type": "play" }] },
+    {
+      "when": { "key": { "in": ["pause", "stop"] } },
+      "do": [{ "type": "showControls" }, { "type": "pause" }]
+    },
+    {
+      "when": { "all": [{ "key": "fastForward" }, { "canSeek": true }] },
+      "do": [{ "type": "showControls" }, { "type": "seekBy", "steps": 1 }]
+    },
+    {
+      "when": { "all": [{ "key": "rewind" }, { "canSeek": true }] },
+      "do": [{ "type": "showControls" }, { "type": "seekBy", "steps": -1 }]
+    },
+    { "when": { "key": { "in": ["fastForward", "rewind"] } }, "do": [{ "type": "showControls" }] },
+    { "when": { "controlsVisible": false }, "do": [{ "type": "showControls" }] },
+    {
+      "when": { "key": "enter" },
+      "do": [{ "type": "showControls" }, { "type": "activateFocused" }]
+    },
+    {
+      "when": { "all": [{ "key": "right" }, { "focused": "seekbar" }, { "canSeek": true }] },
+      "do": [{ "type": "showControls" }, { "type": "seekBy", "steps": 1 }]
+    },
+    {
+      "when": { "all": [{ "key": "left" }, { "focused": "seekbar" }, { "canSeek": true }] },
+      "do": [{ "type": "showControls" }, { "type": "seekBy", "steps": -1 }]
+    },
+    {
+      "when": { "key": { "in": ["up", "down", "left", "right"] } },
+      "do": [{ "type": "showControls" }, { "type": "moveFocus", "direction": "$key" }]
+    },
+    { "do": [{ "type": "showControls" }] }
+  ]
+}

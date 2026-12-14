@@ -1,0 +1,58 @@
+{
+  "rows": [["seekbar"], ["rewind", "playPause", "forward"]],
+  "initialFocus": "playPause",
+  "controls": {
+    "seekbar": {
+      "kind": "seekbar",
+      "label": "seekbar",
+      "visible": { "adActive": false },
+      "enabled": { "canSeek": true },
+      "variant": [{ "when": { "live": true }, "value": "liveBadge" }, { "value": "track" }],
+      "activate": [{ "type": "togglePlay" }]
+    },
+    "rewind": {
+      "kind": "button",
+      "label": "rewind",
+      "icon": "rewind",
+      "visible": true,
+      "enabled": { "canSeek": true },
+      "activate": [{ "type": "seekBy", "steps": -1 }]
+    },
+    "playPause": {
+      "kind": "button",
+      "label": [{ "when": { "activelyPlaying": true }, "value": "pause" }, { "value": "play" }],
+      "icon": [{ "when": { "activelyPlaying": true }, "value": "pause" }, { "value": "play" }],
+      "visible": true,
+      "enabled": true,
+      "activate": [{ "type": "togglePlay" }]
+    },
+    "forward": {
+      "kind": "button",
+      "label": "forward",
+      "icon": "forward",
+      "visible": true,
+      "enabled": { "canSeek": true },
+      "activate": [{ "type": "seekBy", "steps": 1 }]
+    }
+  },
+  "controlsVisibility": {
+    "hiddenWhen": { "any": [{ "config.modules.controls": false }, { "state": "error" }] },
+    "forceVisibleWhen": { "not": { "state": "playing" } },
+    "autoHideAfterSeconds": "$config.controlsHideAfterSeconds"
+  },
+  "overlays": [
+    {
+      "id": "logo",
+      "region": "topRight",
+      "visible": { "config.theme.logoUrl": { "exists": true } }
+    },
+    { "id": "ageRating", "region": "topLeft", "visible": { "ageRatingVisible": true } },
+    { "id": "adLabel", "region": "topLeft", "visible": { "adActive": true } },
+    {
+      "id": "spinner",
+      "region": "center",
+      "visible": { "state": { "in": ["loading", "buffering"] } }
+    },
+    { "id": "error", "region": "center", "visible": { "state": "error" } }
+  ]
+}
