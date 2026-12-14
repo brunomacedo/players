@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Players preview</title>
+    <meta name="claude:search" content="Preview of a multiplatform video player with TV remote style D-PAD navigation. Play a test video, move focus with an on-screen remote, keyboard or touch, see the Brazilian age rating badge, switch the playback engine and the theme color. Similar to a smart TV streaming player." />
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; min-width: 0; }
+      body { margin: 0; background: #111214; color: #f2f2f2; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      main { max-width: 1240px; margin: 0 auto; padding: 12px; }
+      header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+      h1 { font-size: 24px; line-height: 1.1; margin: 0; }
+      #status { font-size: 14px; opacity: .75; }
+      .stage { position: relative; width: 100%; padding-top: 56.25%; background: #000; border-radius: 8px; overflow: hidden; }
+      #player { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
+      .panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+      section { background: #1b1c1f; border-radius: 8px; padding: 14px; }
+      h2 { font-size: 16px; margin: 0 0 10px; }
+      .remote { display: grid; grid-template-columns: repeat(3, 60px); grid-template-rows: repeat(3, 60px); gap: 8px; justify-content: center; }
+      button { font: inherit; color: inherit; background: #2a2c31; border: 0; border-radius: 8px; min-height: 44px; cursor: pointer; touch-action: manipulation; }
+      button:hover { background: #3a3d44; }
+      button:focus-visible { outline: 2px solid #fff; }
+      button[aria-pressed="true"] { outline: 2px solid #fff; }
+      .ok { border-radius: 50%; background: #E50914; }
+      .row { display: flex; flex-wrap: wrap; margin: 6px 0 12px; }
+      .row button { padding: 0 14px; margin: 0 8px 8px 0; }
+      .sw { width: 44px; border: 2px solid #444; }
+      ul { margin: 0; padding-left: 18px; }
+      li { margin: 4px 0; }
+      small { opacity: .65; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><h1>Players: preview</h1><span id="status"></span></header>
+      <div class="stage"><div id="player"></div></div>
+      <div class="panel">
+        <section>
+          <h2>Controle remoto</h2>
+          <div class="remote">
+            <span></span><button type="button" data-key="ArrowUp" aria-label="Cima">▲</button><span></span>
+            <button type="button" data-key="ArrowLeft" aria-label="Esquerda">◀</button><button type="button" class="ok" data-key="Enter">OK</button><button type="button" data-key="ArrowRight" aria-label="Direita">▶</button>
+            <button type="button" data-key="Escape">Voltar</button><button type="button" data-key="ArrowDown" aria-label="Baixo">▼</button><button type="button" data-key="MediaPlayPause" aria-label="Play/Pause">⏯</button>
+          </div>
+          <p><small>No computador, use também setas, Enter, Espaço e Esc. No celular, toque no vídeo para mostrar os controles.</small></p>
+        </section>
+        <section>
+          <h2>Config do cliente</h2>
+          <div>Engine</div>
+          <div class="row">
+            <button type="button" data-engine="shaka">Shaka</button><button type="button" data-engine="hlsjs">hls.js</button>
+          </div>
+          <div>Cor do tema</div>
+          <div class="row">
+            <button type="button" class="sw" data-color="#E50914" style="background:#E50914" aria-label="Vermelho"></button>
+            <button type="button" class="sw" data-color="#0055FF" style="background:#0055FF" aria-label="Azul"></button>
+            <button type="button" class="sw" data-color="#00A86B" style="background:#00A86B" aria-label="Verde"></button>
+            <button type="button" class="sw" data-color="#F5A700" style="background:#F5A700" aria-label="Amarelo"></button>
+          </div>
+          <div>Classificação indicativa</div>
+          <div class="row">
+            <button type="button" data-rating="L">Livre</button><button type="button" data-rating="12">12</button><button type="button" data-rating="16">16</button>
+          </div>
+        </section>
+        <section>
+          <h2>O que testar</h2>
+          <ul>
+            <li>OK: toca e mostra o selo com os descritores por 10 s.</li>
+            <li>Cima até a barra, depois ◀ ▶: volta e avança 10 s.</li>
+            <li>Sem mexer por 5 s, os controles somem; qualquer tecla ou toque os traz de volta.</li>
+            <li>Troque a engine: o comportamento é o mesmo, porque as regras vêm da spec.</li>
+          </ul>
+          <p><small>Vídeo de teste gerado (barras coloridas), sem áudio.</small></p>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="./src/preview.ts"></script>
+  </body>
+</html>

@@ -102,6 +102,13 @@ class ConformanceTest {
         }
     }
 
+    /** Arquivo novo em spec/conformance sem runner aqui = teste vermelho (nada passa sem ser testado). */
+    @org.junit.jupiter.api.Test
+    fun todosOsArquivosTemRunner() {
+        val files = specDir.resolve("conformance").list()!!.sorted()
+        assertEquals(listOf("config.json", "focus.json", "input.json", "keys.json", "reducer.json"), files)
+    }
+
     private fun assertJson(expected: JsonElement, actual: JsonElement, what: String) {
         assertTrue(jsonEquals(expected, actual), "$what\n  esperado: $expected\n  obtido:   $actual")
     }
