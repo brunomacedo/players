@@ -104,6 +104,7 @@ pnpm build        # build web (apps/web/dist)
 pnpm build:tv     # build web + copia para os shells de TV
 pnpm changeset    # registra a mudança para o próximo release
 pnpm android:test # conformidade no SDK Android (só precisa de JDK 17+)
+pnpm android:run  # instala e abre o app sample no emulador/TV ligado (veja sdks/android/README.md)
 pnpm e2e          # build + teste no navegador real (apps/web/preview.html)
 ```
 
