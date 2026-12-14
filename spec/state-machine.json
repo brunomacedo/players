@@ -68,7 +68,12 @@
     ],
     "buffering": [
       {
-        "when": { "not": { "state": { "in": ["idle", "error", "ended"] } } },
+        "when": {
+          "all": [
+            { "hasStarted": true },
+            { "not": { "state": { "in": ["idle", "error", "ended"] } } }
+          ]
+        },
         "set": { "state": "buffering" }
       }
     ],
