@@ -23,7 +23,7 @@ for i, case in enumerate(cases):
         continue
     wi, ai = Image.open(a).convert("RGB"), Image.open(b).convert("RGB")
     if ai.size != wi.size:
-        ai = ai.resize(wi.size)
+        sys.exit(f"Tamanhos diferentes no caso {i}: web {wi.size}, android {ai.size}")
     diff = sum(ImageStat.Stat(ImageChops.difference(wi, ai)).mean) / 3
     print(f"{i:<4} {diff:>10.2f}  {case['name']}")
     w, h = wi.size

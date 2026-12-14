@@ -138,7 +138,10 @@ class UiParityTest(private val index: Int, private val caseName: String) {
                 near(got[2], ww, "w")
             }
         }
-        savePrint(rule.onNodeWithTag("frame").captureToImage().asAndroidBitmap())
+        val print = rule.onNodeWithTag("frame").captureToImage().asAndroidBitmap()
+        // Quadro cortado pela tela = print inútil para comparar com o web.
+        assertEquals("tamanho do print (a tela do aparelho precisa caber 960x540)", W to H, print.width to print.height)
+        savePrint(print)
     }
 
     /**
