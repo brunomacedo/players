@@ -92,6 +92,12 @@ jobs:
           path: prints
       - run: pip install pillow==11.3.0
       - run: python3 scripts/parity-sheet.py prints/web-ui-prints prints/android-ui-prints parity
+      # Cópia no log (base64) para quem não consegue baixar artefatos.
+      - run: |
+          echo "PARITY_SHEET_BASE64_BEGIN"
+          base64 -w0 parity/parity-sheet.jpg
+          echo
+          echo "PARITY_SHEET_BASE64_END"
       - uses: actions/upload-artifact@v4
         with:
           name: parity-sheet
