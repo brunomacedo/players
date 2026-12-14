@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -110,7 +112,13 @@ class UiParityTest(private val index: Int, private val caseName: String) {
         assertEquals("cada item da cena tem exatamente um nó", items.map { it.id }.sorted(), tagged.sorted())
 
         for (item in items) {
-            val r = rule.onNodeWithTag("pl:${item.id}", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            val node = rule.onNodeWithTag("pl:${item.id}", useUnmergedTree = true).fetchSemanticsNode()
+            // Nó de largura 0 (ex.: progresso em 0%) tem boundsInRoot vazio: usa a posição do layout.
+            val r = if (node.size.width == 0 || node.size.height == 0) {
+                Rect(node.positionInRoot, Size(node.size.width.toFloat(), node.size.height.toFloat()))
+            } else {
+                node.boundsInRoot
+            }
             val got = floatArrayOf(r.left - frame.left, r.top - frame.top, r.width, r.height)
             val s = (item.scale ?: 1.0).toFloat()
             val h = item.h.toFloat() * scale * s
