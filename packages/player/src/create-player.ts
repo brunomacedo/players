@@ -1,6 +1,6 @@
 import { type PlayerConfigInput, parsePlayerConfig } from '@players/config';
 import { createPlayerCore, type EngineFactory, type Player, type Plugin } from '@players/core';
-import { type MountedUi, mountPlayerUi } from '@players/ui';
+import { type MountedUi, mountPlayerUi } from '@players/renderer-web';
 import { ENGINES } from './engines';
 import { detectPlatform, exitApp, type Platform, setupRemoteKeys } from './platform';
 

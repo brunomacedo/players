@@ -32,7 +32,8 @@ packages/          SDK web (TypeScript):
   config/          Espelho zod de spec/config.schema.json (paridade testada).
   core/            Headless: executa a máquina de estados da spec, timers, contrato de engine, plugins.
   navigation/      Teclas (spec/keys.json) e algoritmo da grade de foco.
-  ui/              Preact: só desenha a lista de desenho (Scene.tsx). Sem posição/tamanho/cor própria.
+  renderer-web/    Renderizador WEB (Preact), par do PlayerScreen/PlayerScene do Android. NÃO é UI
+                   compartilhada: só desenha a lista de desenho (Scene.tsx). Sem regra, posição, tamanho ou cor própria.
   engine-shaka/    Adapter Shaka Player (padrão).
   engine-hlsjs/    Adapter hls.js.
   engine-bitmovin/ STUB.
@@ -55,14 +56,15 @@ docs/              Arquitetura, config, D-PAD, plataformas, versionamento, anún
 ## Regras de dependência (não quebre)
 
 ```
-spec  <-  config, core, navigation, ui
+spec  <-  config, core, navigation, renderer-web
 config  <-  core  <-  engine-*, plugin-*
-config, core, navigation  <-  ui
+config, core, navigation  <-  renderer-web
 tudo  <-  player  <-  apps/*
 ```
 
 - `packages/spec` só lê JSON e avalia regras: sem DOM, sem engine.
 - `core` e `navigation` **não** importam Preact nem tocam em DOM de UI.
+- `renderer-web` e o `PlayerScreen`/`PlayerScene` do Android são renderizadores por plataforma: regra que valha para todos vai na `spec/`, nunca neles.
 - Só `engine-*` importam bibliotecas de engine (shaka-player, hls.js...).
 - Shells (`apps/tizen|webos`) e o `sample` Android **não têm regra de negócio**. Se você está escrevendo lógica num shell, ela pertence a um pacote.
 - Código específico de plataforma fica em `packages/player/src/platform.ts` (detecção, sair do app, registrar teclas) e `packages/navigation/src/keys.ts` (keyCodes).

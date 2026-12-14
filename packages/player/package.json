@@ -19,7 +19,7 @@
     "@players/engine-shaka": "workspace:*",
     "@players/navigation": "workspace:*",
     "@players/spec": "workspace:*",
-    "@players/ui": "workspace:*",
+    "@players/renderer-web": "workspace:*",
     "zod": "4.6.7"
   }
 }

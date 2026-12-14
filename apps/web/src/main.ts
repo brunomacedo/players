@@ -1,4 +1,4 @@
-import '@players/ui/styles.css';
+import '@players/renderer-web/styles.css';
 import { createPlayer, type PlayerConfigInput, VERSION } from '@players/player';
 import { consoleSink, createAnalyticsPlugin } from '@players/plugin-analytics';
 import { DEMO_CONTENT } from './demo-content';
