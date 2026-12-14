@@ -1,0 +1,495 @@
+{
+  "description": "Máquina de estados. given = campos sobre spec/state-machine.json#initial; config = config do player (defaults aplicados); effects = todos os efeitos emitidos, em ordem.",
+  "cases": [
+    {
+      "name": "fluxo feliz: load, ready, playing, paused, ended",
+      "events": [
+        {
+          "type": "load",
+          "contentLive": null,
+          "hasAgeRating": false,
+          "ageRatingSeconds": 0
+        },
+        {
+          "type": "ready",
+          "duration": 60,
+          "live": false
+        },
+        {
+          "type": "playing"
+        },
+        {
+          "type": "paused"
+        },
+        {
+          "type": "ended"
+        }
+      ],
+      "expect": {
+        "snapshot": {
+          "state": "ended",
+          "hasStarted": true,
+          "duration": 60
+        },
+        "effects": [
+          {
+            "type": "cancelTimer",
+            "timer": "ageRating"
+          }
+        ]
+      }
+    },
+    {
+      "name": "paused antes do primeiro play não muda o estado (autoplay bloqueado)",
+      "events": [
+        {
+          "type": "load",
+          "contentLive": null,
+          "hasAgeRating": false,
+          "ageRatingSeconds": 0
+        },
+        {
+          "type": "ready",
+          "duration": 60,
+          "live": false
+        },
+        {
+          "type": "paused"
+        }
+      ],
+      "expect": {
+        "snapshot": {
+          "state": "ready"
+        }
+      }
+    },
+    {
+      "name": "load preserva volume e mudo e limpa o resto",
+      "given": {
+        "state": "error",
+        "errorCode": "NETWORK",
+        "volume": 0.3,
+        "muted": true,
+        "hasStarted": true
+      },
+      "events": [
+        {
+          "type": "load",
+          "contentLive": null,
+          "hasAgeRating": false,
+          "ageRatingSeconds": 0
+        }
+      ],
+      "expect": {
+        "snapshot": {
+          "state": "loading",
+          "errorCode": null,
+          "volume": 0.3,
+          "muted": true,
+          "hasStarted": false
+        }
+      }
+    },
+    {
+      "name": "ao vivo informado no conteúdo vence a engine",
+      "events": [
+        {
+          "type": "load",
+          "contentLive": true,
+          "hasAgeRating": false,
+          "ageRatingSeconds": 0
+        },
+        {
+          "type": "ready",
+          "duration": 0,
+          "live": false
+        }
+      ],
+      "expect": {
+        "snapshot": {
+          "live": true,
+          "state": "ready"
+        }
+      }
+    },
+    {
+      "name": "ao vivo detectado pela engine quando o conteúdo não informa",
+      "events": [
+        {
+          "type": "load",
+          "contentLive": null,
+          "hasAgeRating": false,
+          "ageRatingSeconds": 0
+        },
+        {
+          "type": "ready",
+          "duration": 0,
+          "live": true
+        }
+      ],
+      "expect": {
+        "snapshot": {
+          "live": true
+        }
+      }
+    },
+    {
+      "name": "classificação aparece no primeiro playing e some no timer",
+      "events": [
+        {
+          "type": "load",
+          "contentLive": null,
+          "hasAgeRating": true,
+          "ageRatingSeconds": 10
+        },
+        {
+          "type": "ready",
+          "duration": 60,
+          "live": false
+        },
+        {
+          "type": "playing"
+        }
+      ],
+      "expect": {
+        "snapshot": {
+          "ageRatingVisible": true,
+          "ageRatingShown": true
+        },
+        "effects": [
+          {
+            "type": "cancelTimer",
+            "timer": "ageRating"
+          },
+          {
+            "type": "startTimer",
+            "timer": "ageRating",
+            "seconds": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "timer da classificação esconde o selo",
+      "events": [
+        {
+          "type": "load",
+          "contentLive": null,
+          "hasAgeRating": true,
+          "ageRatingSeconds": 10
+        },
+        {
+          "type": "ready",
+          "duration": 60,
+          "live": false
+        },
+        {
+          "type": "playing"
+        },
+        {
+          "type": "timer.ageRating"
+        }
+      ],
+      "expect": {
+        "snapshot": {
+          "ageRatingVisible": false,
+          "ageRatingShown": true
+        }
+      }
+    },
+    {
+      "name": "classificação não aparece com o módulo desligado",
+      "config": {
+        "modules": {
+          "ageRating": false
+        }
+      },
+      "events": [
+        {
+          "type": "load",
+          "contentLive": null,
+          "hasAgeRating": true,
+          "ageRatingSeconds": 10
+        },
+        {
+          "type": "ready",
+          "duration": 60,
+          "live": false
+        },
+        {
+          "type": "playing"
+        }
+      ],
+      "expect": {
+        "snapshot": {
+          "ageRatingVisible": false
+        },
+        "effects": [
+          {
+            "type": "cancelTimer",
+            "timer": "ageRating"
+          }
+        ]
+      }
+    },
+    {
+      "name": "classificação não aparece sem ageRating no conteúdo",
+      "events": [
+        {
+          "type": "load",
+          "contentLive": null,
+          "hasAgeRating": false,
+          "ageRatingSeconds": 0
+        },
+        {
+          "type": "ready",
+          "duration": 60,
+          "live": false
+        },
+        {
+          "type": "playing"
+        }
+      ],
+      "expect": {
+        "snapshot": {
+          "ageRatingVisible": false
+        }
+      }
+    },
+    {
+      "name": "classificação espera o pre-roll terminar",
+      "events": [
+        {
+          "type": "load",
+          "contentLive": null,
+          "hasAgeRating": true,
+          "ageRatingSeconds": 10
+        },
+        {
+          "type": "ready",
+          "duration": 60,
+          "live": false
+        },
+        {
+          "type": "adBreakStart"
+        },
+        {
+          "type": "playing"
+        }
+      ],
+      "expect": {
+        "snapshot": {
+          "ageRatingVisible": false,
+          "adActive": true
+        }
+      }
+    },
+    {
+      "name": "classificação aparece depois do pre-roll",
+      "events": [
+        {
+          "type": "load",
+          "contentLive": null,
+          "hasAgeRating": true,
+          "ageRatingSeconds": 10
+        },
+        {
+          "type": "ready",
+          "duration": 60,
+          "live": false
+        },
+        {
+          "type": "adBreakStart"
+        },
+        {
+          "type": "playing"
+        },
+        {
+          "type": "adBreakEnd"
+        },
+        {
+          "type": "playing"
+        }
+      ],
+      "expect": {
+        "snapshot": {
+          "ageRatingVisible": true,
+          "adActive": false
+        },
+        "effects": [
+          {
+            "type": "cancelTimer",
+            "timer": "ageRating"
+          },
+          {
+            "type": "startTimer",
+            "timer": "ageRating",
+            "seconds": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "início de anúncio esconde o selo e ele não volta",
+      "events": [
+        {
+          "type": "load",
+          "contentLive": null,
+          "hasAgeRating": true,
+          "ageRatingSeconds": 10
+        },
+        {
+          "type": "ready",
+          "duration": 60,
+          "live": false
+        },
+        {
+          "type": "playing"
+        },
+        {
+          "type": "adBreakStart"
+        },
+        {
+          "type": "adBreakEnd"
+        },
+        {
+          "type": "playing"
+        }
+      ],
+      "expect": {
+        "snapshot": {
+          "ageRatingVisible": false
+        }
+      }
+    },
+    {
+      "name": "classificação aparece só uma vez por load",
+      "events": [
+        {
+          "type": "load",
+          "contentLive": null,
+          "hasAgeRating": true,
+          "ageRatingSeconds": 10
+        },
+        {
+          "type": "ready",
+          "duration": 60,
+          "live": false
+        },
+        {
+          "type": "playing"
+        },
+        {
+          "type": "timer.ageRating"
+        },
+        {
+          "type": "paused"
+        },
+        {
+          "type": "playing"
+        }
+      ],
+      "expect": {
+        "snapshot": {
+          "ageRatingVisible": false,
+          "state": "playing"
+        },
+        "effects": [
+          {
+            "type": "cancelTimer",
+            "timer": "ageRating"
+          },
+          {
+            "type": "startTimer",
+            "timer": "ageRating",
+            "seconds": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "erro guarda o código",
+      "events": [
+        {
+          "type": "load",
+          "contentLive": null,
+          "hasAgeRating": false,
+          "ageRatingSeconds": 0
+        },
+        {
+          "type": "error",
+          "code": "DRM"
+        }
+      ],
+      "expect": {
+        "snapshot": {
+          "state": "error",
+          "errorCode": "DRM"
+        }
+      }
+    },
+    {
+      "name": "buffering é ignorado em idle",
+      "events": [
+        {
+          "type": "buffering"
+        }
+      ],
+      "expect": {
+        "snapshot": {
+          "state": "idle"
+        }
+      }
+    },
+    {
+      "name": "buffering durante reprodução",
+      "events": [
+        {
+          "type": "load",
+          "contentLive": null,
+          "hasAgeRating": false,
+          "ageRatingSeconds": 0
+        },
+        {
+          "type": "ready",
+          "duration": 60,
+          "live": false
+        },
+        {
+          "type": "playing"
+        },
+        {
+          "type": "buffering"
+        }
+      ],
+      "expect": {
+        "snapshot": {
+          "state": "buffering"
+        }
+      }
+    },
+    {
+      "name": "time e volume atualizam campos",
+      "events": [
+        {
+          "type": "time",
+          "currentTime": 12.5,
+          "duration": 90
+        },
+        {
+          "type": "volume",
+          "volume": 0.5,
+          "muted": true
+        }
+      ],
+      "expect": {
+        "snapshot": {
+          "currentTime": 12.5,
+          "duration": 90,
+          "volume": 0.5,
+          "muted": true
+        }
+      }
+    }
+  ]
+}

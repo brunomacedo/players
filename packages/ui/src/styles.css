@@ -1,7 +1,8 @@
 /*
- * Estilos únicos do player. Compatíveis com Chromium 63+ (Tizen 5 / webOS 5):
- * sem flex `gap`, sem `inset`, sem `aspect-ratio`, sem container queries.
- * Cores vêm de variáveis definidas pelo tema (theme.ts).
+ * Estilos do SDK web. Tamanhos, durações e cores fixas vêm da spec (spec/theme.json)
+ * como variáveis CSS (tokens.ts); cores do cliente: --pl-primary, --pl-bg, --pl-text.
+ * Compatível com Chromium 63+ (Tizen 5 / webOS 5): sem flex `gap`, `inset`,
+ * `aspect-ratio` ou container queries.
  */
 .pl-root {
   position: relative;
@@ -11,19 +12,7 @@
   background: var(--pl-bg, #000);
   color: var(--pl-text, #fff);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 16px;
-}
-
-@media (min-width: 1280px) {
-  .pl-root {
-    font-size: 20px;
-  }
-}
-
-@media (min-width: 1920px) {
-  .pl-root {
-    font-size: 28px;
-  }
+  font-size: var(--pl-font-body);
 }
 
 .pl-root video {
@@ -46,23 +35,27 @@
 }
 
 .pl-overlay--controls {
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0) 40%);
+  background: linear-gradient(to top, var(--pl-overlay-gradient-from), rgba(0, 0, 0, 0) 40%);
 }
 
+/* Regiões da spec (layout.json#overlays): topLeft, topRight, center. */
 .pl-logo {
   position: absolute;
-  top: 1.5em;
-  right: 2em;
-  max-height: 2.5em;
-  max-width: 8em;
+  top: var(--pl-edge-y);
+  right: var(--pl-edge-x);
+  max-height: var(--pl-logo-max-height);
+  max-width: var(--pl-logo-max-width);
   opacity: 0.85;
 }
 
-/* Classificação indicativa: canto superior esquerdo. */
-.pl-age-rating {
+.pl-age-rating,
+.pl-ad-label {
   position: absolute;
-  top: 1.5em;
-  left: 2em;
+  top: var(--pl-edge-y);
+  left: var(--pl-edge-x);
+}
+
+.pl-age-rating {
   display: flex;
   align-items: center;
   max-width: 60%;
@@ -72,38 +65,34 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 2.2em;
-  height: 2.2em;
-  border-radius: 0.3em;
+  min-width: var(--pl-badge-size);
+  height: var(--pl-badge-size);
+  border-radius: var(--pl-badge-radius);
   font-weight: 700;
-  font-size: 1.3em;
+  font-size: var(--pl-badge-font);
   color: #fff;
 }
 
 .pl-age-rating__descriptors {
-  margin-left: 0.75em;
-  font-size: 1em;
+  margin-left: var(--pl-button-gap);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
 }
 
 .pl-ad-label {
-  position: absolute;
-  top: 1.5em;
-  left: 2em;
   padding: 0.25em 0.75em;
-  border-radius: 0.25em;
+  border-radius: var(--pl-badge-radius);
   background: rgba(0, 0, 0, 0.6);
-  font-size: 0.9em;
+  font-size: var(--pl-font-small);
 }
 
 .pl-spinner {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 3em;
-  height: 3em;
-  margin: -1.5em 0 0 -1.5em;
-  border: 0.3em solid rgba(255, 255, 255, 0.25);
+  width: var(--pl-spinner-size);
+  height: var(--pl-spinner-size);
+  margin: calc(var(--pl-spinner-size) / -2) 0 0 calc(var(--pl-spinner-size) / -2);
+  border: calc(var(--pl-spinner-size) / 10) solid rgba(255, 255, 255, 0.25);
   border-top-color: var(--pl-primary);
   border-radius: 50%;
   animation: pl-spin 0.9s linear infinite;
@@ -122,32 +111,41 @@
   right: 10%;
   transform: translateY(-50%);
   text-align: center;
-  font-size: 1.2em;
 }
 
 .pl-error__code {
   display: block;
   margin-top: 0.5em;
   opacity: 0.6;
-  font-size: 0.7em;
+  font-size: var(--pl-font-small);
 }
 
-/* Controles: faixa inferior. */
+/* Controles: uma faixa por linha de spec/layout.json#rows. */
 .pl-controls {
   position: absolute;
-  left: 2em;
-  right: 2em;
-  bottom: 1.5em;
+  left: var(--pl-edge-x);
+  right: var(--pl-edge-x);
+  bottom: var(--pl-edge-y);
+}
+
+.pl-controls__row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pl-controls__row + .pl-controls__row {
+  margin-top: var(--pl-seekbar-gap);
 }
 
 .pl-seekbar {
   display: flex;
+  flex: 1;
   align-items: center;
-  margin-bottom: 1em;
 }
 
 .pl-time {
-  min-width: 4em;
+  min-width: var(--pl-time-width);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -155,12 +153,11 @@
 .pl-seekbar__track {
   position: relative;
   flex: 1;
-  height: 0.35em;
-  margin: 0 0.75em;
-  border-radius: 0.2em;
-  background: rgba(255, 255, 255, 0.3);
+  height: var(--pl-seekbar-height);
+  border-radius: var(--pl-seekbar-height);
+  background: var(--pl-seekbar-track);
   cursor: pointer;
-  transition: height 0.15s;
+  transition: height var(--pl-focus-ms);
 }
 
 .pl-seekbar__fill {
@@ -170,40 +167,35 @@
 }
 
 .pl-seekbar__track.is-focused {
-  height: 0.6em;
-  box-shadow: 0 0 0 0.15em var(--pl-text);
+  height: var(--pl-seekbar-focused-height);
+  box-shadow: 0 0 0 calc(var(--pl-seekbar-height) / 3) var(--pl-text);
 }
 
 .pl-live-badge {
   padding: 0.2em 0.6em;
-  border-radius: 0.2em;
+  border-radius: var(--pl-badge-radius);
   background: var(--pl-primary);
   font-weight: 700;
-  font-size: 0.85em;
-}
-
-.pl-controls__buttons {
-  display: flex;
-  justify-content: center;
+  font-size: var(--pl-font-small);
 }
 
 .pl-button {
-  width: 2.75em;
-  height: 2.75em;
-  margin: 0 0.5em;
+  width: var(--pl-button-size);
+  height: var(--pl-button-size);
+  margin: 0 var(--pl-button-gap);
   border: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--pl-button-idle);
   color: var(--pl-text);
-  font-size: 1em;
+  font-size: var(--pl-font-body);
   cursor: pointer;
   outline: none;
   transition:
-    transform 0.15s,
-    background-color 0.15s;
+    transform var(--pl-focus-ms),
+    background-color var(--pl-focus-ms);
 }
 
 .pl-button.is-focused {
   background: var(--pl-primary);
-  transform: scale(1.12);
+  transform: scale(var(--pl-focus-scale));
 }

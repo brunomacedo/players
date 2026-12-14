@@ -10,5 +10,7 @@ Decisões tomadas sem confirmação explícita. Cada uma é fácil de mudar; rev
 6. **Ao vivo sem DVR:** em conteúdo ao vivo não há seekbar nem avançar/voltar.
 7. **Controles:** só seekbar, voltar 10 s, play/pause, avançar 10 s. Legendas, áudio e qualidade ficam para depois (cada um vira um botão no layout + módulo).
 8. **Textos da UI** em pt-BR e en.
-9. **Android TV via WebView**, não ExoPlayer nativo. Se WebView não der conta de algum DRM/aparelho, a ponte para ExoPlayer entra como uma nova engine (`engine-exoplayer`) chamada pelo bridge.
+9. **Android TV nativo** (decidido em 2026-12-14): SDK Kotlin com Media3 + Compose for TV seguindo a mesma spec. O shell WebView em `apps/androidtv` é provisório até o SDK Android existir.
 10. **Ferramentas:** pnpm, Vite, Vitest, Biome (lint + format num só), Changesets. Node 22+.
+11. **Formato da spec:** JSON com uma linguagem de condições mínima (`spec/README.md`). Regras que não couberem nela devem virar um novo operador documentado, nunca código específico de um SDK.
+12. **`seekBy` em passos:** a spec fala em passos; cada SDK multiplica por `config.seekStepSeconds`.

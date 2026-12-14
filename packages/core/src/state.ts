@@ -1,108 +1,91 @@
-import type { ContentConfig } from '@players/config';
+import type { ContentConfig, PlayerConfig } from '@players/config';
+import {
+  applyEvent,
+  type Effect,
+  machineContext,
+  type PlaybackState,
+  type SpecEvent,
+  type SpecSnapshot,
+  stateMachine,
+} from '@players/spec';
 import type { EngineEvent } from './engine';
 import type { PlayerError } from './errors';
 
-export type PlaybackState =
-  'idle' | 'loading' | 'ready' | 'playing' | 'paused' | 'buffering' | 'ended' | 'error';
+export type { PlaybackState };
 
-/** Fotografia imutável do player. A UI só lê isto. */
-export interface PlayerSnapshot {
-  state: PlaybackState;
+/**
+ * Fotografia imutável do player. Os campos de regra vêm da spec
+ * (spec/state-machine.json); `content` e `error` são os objetos completos.
+ */
+export interface PlayerSnapshot extends SpecSnapshot {
   content: ContentConfig | null;
-  currentTime: number;
-  duration: number;
-  live: boolean;
-  volume: number;
-  muted: boolean;
-  /** Já tocou ao menos uma vez desde o último `load`. */
-  hasStarted: boolean;
-  /** Um intervalo de anúncio está em andamento (informado pelo plugin de ads). */
-  adActive: boolean;
-  /** O selo de classificação indicativa deve estar visível. */
-  ageRatingVisible: boolean;
   error: PlayerError | null;
 }
 
-/** Ações que não vêm da engine: comandos do core e de plugins. */
+/** Ações que não vêm da engine: comandos do core, de plugins e timers. */
 export type ControlAction =
   | { type: 'load'; content: ContentConfig }
   | { type: 'adBreakStart' }
   | { type: 'adBreakEnd' }
-  | { type: 'ageRatingShow' }
-  | { type: 'ageRatingHide' }
-  | { type: 'reset' };
+  | { type: 'reset' }
+  | { type: `timer.${string}` };
 
 export type PlayerAction = EngineEvent | ControlAction;
 
 export const initialSnapshot: PlayerSnapshot = {
-  state: 'idle',
+  ...stateMachine.initial,
   content: null,
-  currentTime: 0,
-  duration: 0,
-  live: false,
-  volume: 1,
-  muted: false,
-  hasStarted: false,
-  adActive: false,
-  ageRatingVisible: false,
   error: null,
 };
 
-/**
- * Regras de transição do player. Função pura: (estado, ação) -> novo estado.
- * Toda regra de negócio de reprodução deve viver aqui ou em um plugin.
- */
-export function reduce(s: PlayerSnapshot, action: PlayerAction): PlayerSnapshot {
+export interface ReduceResult {
+  snapshot: PlayerSnapshot;
+  effects: Effect[];
+}
+
+/** Ação do TypeScript -> evento da spec. */
+function toSpecEvent(action: PlayerAction): SpecEvent {
   switch (action.type) {
-    case 'reset':
-      return { ...initialSnapshot, volume: s.volume, muted: s.muted };
     case 'load':
       return {
-        ...initialSnapshot,
-        volume: s.volume,
-        muted: s.muted,
-        state: 'loading',
-        content: action.content,
-        live: action.content.live ?? false,
+        type: 'load',
+        contentLive: action.content.live ?? null,
+        hasAgeRating: Boolean(action.content.ageRating),
+        ageRatingSeconds: action.content.ageRating?.displaySeconds ?? 0,
       };
-    case 'loading':
-      return { ...s, state: 'loading', error: null };
-    case 'ready':
-      return {
-        ...s,
-        state: s.state === 'loading' ? 'ready' : s.state,
-        duration: action.duration,
-        live: s.content?.live ?? action.live,
-      };
-    case 'playing':
-      return { ...s, state: 'playing', hasStarted: true };
-    case 'paused':
-      // Antes do primeiro play, "paused" não muda o estado (ex.: autoplay bloqueado).
-      if (s.state === 'loading' || s.state === 'ready' || s.state === 'ended') return s;
-      return { ...s, state: 'paused' };
-    case 'buffering':
-      if (s.state === 'idle' || s.state === 'error' || s.state === 'ended') return s;
-      return { ...s, state: 'buffering' };
-    case 'time':
-      return { ...s, currentTime: action.currentTime, duration: action.duration };
-    case 'volume':
-      return { ...s, volume: action.volume, muted: action.muted };
-    case 'ended':
-      return { ...s, state: 'ended' };
     case 'error':
-      return { ...s, state: 'error', error: action.error };
-    case 'adBreakStart':
-      return { ...s, adActive: true, ageRatingVisible: false };
-    case 'adBreakEnd':
-      return { ...s, adActive: false };
-    case 'ageRatingShow':
-      return s.content?.ageRating ? { ...s, ageRatingVisible: true } : s;
-    case 'ageRatingHide':
-      return { ...s, ageRatingVisible: false };
+      return { type: 'error', code: action.error.code };
+    default:
+      return action as SpecEvent;
   }
 }
 
-/** Atalho usado pela UI e pelas regras de navegação. */
-export function isActivelyPlaying(s: PlayerSnapshot): boolean {
-  return s.state === 'playing' || s.state === 'buffering';
+/**
+ * Regras de transição. Toda regra vive na spec; aqui só anexamos `content` e `error`.
+ * Função pura. Retorna o mesmo snapshot se nada mudou.
+ */
+export function reduce(
+  s: PlayerSnapshot,
+  action: PlayerAction,
+  config: PlayerConfig,
+): ReduceResult {
+  const { snapshot: specNext, effects } = applyEvent(s, toSpecEvent(action), config);
+  let content = s.content;
+  let error = s.error;
+  if (action.type === 'load') content = action.content;
+  if (action.type === 'reset') content = null;
+  if (action.type === 'error') error = action.error;
+  if (specNext.errorCode === null) error = null;
+
+  if (specNext === s && content === s.content && error === s.error) return { snapshot: s, effects };
+  return { snapshot: { ...specNext, content, error }, effects };
+}
+
+/** Valor derivado da spec (ex.: "canSeek", "activelyPlaying"). */
+export function derived(s: PlayerSnapshot, config: PlayerConfig, name: string): boolean {
+  return machineContext(s, config)[name] === true;
+}
+
+export function isActivelyPlaying(s: PlayerSnapshot, config: PlayerConfig): boolean {
+  return derived(s, config, 'activelyPlaying');
 }

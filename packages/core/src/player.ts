@@ -11,6 +11,7 @@ import { PlayerError } from './errors';
 import { isPluginEnabled, type Plugin, type PluginContext } from './plugin';
 import {
   initialSnapshot,
+  isActivelyPlaying,
   type PlaybackState,
   type PlayerAction,
   type PlayerSnapshot,
@@ -59,13 +60,33 @@ export function createPlayerCore(options: CreatePlayerCoreOptions): Player {
   const events = new Emitter<PlayerEvents>();
   const listeners = new Set<(s: PlayerSnapshot) => void>();
   const cleanups: Array<() => void> = [];
+  const timers = new Map<string, ReturnType<typeof setTimeout>>();
   let snapshot = initialSnapshot;
   let destroyed = false;
+
+  const cancelTimer = (name: string) => {
+    clearTimeout(timers.get(name));
+    timers.delete(name);
+  };
 
   function dispatch(action: PlayerAction): void {
     if (destroyed) return;
     const prev = snapshot;
-    snapshot = reduce(prev, action);
+    const result = reduce(prev, action, config);
+    snapshot = result.snapshot;
+    // Efeitos pedidos pela spec (timers). Quando vencem, viram o evento `timer.<nome>`.
+    for (const effect of result.effects) {
+      cancelTimer(effect.timer);
+      if (effect.type === 'startTimer') {
+        timers.set(
+          effect.timer,
+          setTimeout(() => {
+            timers.delete(effect.timer);
+            dispatch({ type: `timer.${effect.timer}` });
+          }, effect.seconds * 1000),
+        );
+      }
+    }
     if (snapshot === prev) return;
     events.emit('action', { action, snapshot });
     if (prev.state !== snapshot.state) {
@@ -112,12 +133,11 @@ export function createPlayerCore(options: CreatePlayerCoreOptions): Player {
     pause: () => engine.pause(),
 
     togglePlay() {
-      const { state } = snapshot;
-      if (state === 'playing' || state === 'buffering') {
+      if (isActivelyPlaying(snapshot, config)) {
         engine.pause();
         return Promise.resolve();
       }
-      if (state === 'ended') engine.seek(0);
+      if (snapshot.state === 'ended') engine.seek(0);
       return player.play();
     },
 
@@ -135,6 +155,7 @@ export function createPlayerCore(options: CreatePlayerCoreOptions): Player {
     async destroy() {
       if (destroyed) return;
       for (const cleanup of cleanups.reverse()) cleanup();
+      for (const name of [...timers.keys()]) cancelTimer(name);
       events.emit('destroy', undefined);
       destroyed = true;
       events.clear();

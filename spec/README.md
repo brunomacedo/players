@@ -1,0 +1,75 @@
+# Spec: a fonte da verdade do player
+
+Esta pasta descreve **o que o player faz**, só com dados (JSON). Cada SDK (web/TypeScript, Android/Kotlin, futuros iOS/tvOS) **interpreta** estes arquivos e passa nos mesmos testes de `conformance/`. Assim o comportamento é idêntico em todas as plataformas, mesmo com linguagens diferentes.
+
+Regra de ouro: **mudou comportamento? Mude aqui primeiro**, adicione um caso em `conformance/` e só então ajuste os SDKs até o caso passar.
+
+| Arquivo              | O que define                                                                                                         |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `config.schema.json` | JSON Schema da config do player e do conteúdo, com defaults                                                          |
+| `state-machine.json` | Estados, snapshot inicial, valores derivados e o que cada evento faz                                                 |
+| `input.json`         | Tabela de decisão do D-PAD: tecla + estado → comandos                                                                |
+| `layout.json`        | Grade de foco, controles (rótulo, ícone, quando aparece/habilita, ação do OK), visibilidade dos controles e overlays |
+| `theme.json`         | Tamanhos (em pixels de uma tela 1920x1080), durações e cores fixas                                                   |
+| `age-ratings.json`   | Tabela da classificação indicativa (cor, rótulo, idade)                                                              |
+| `keys.json`          | Tecla física → tecla lógica, por plataforma                                                                          |
+| `strings/*.json`     | Textos da UI por idioma (fallback: pt-BR)                                                                            |
+| `conformance/*.json` | Casos de teste que todo SDK precisa passar                                                                           |
+
+## Linguagem de condições
+
+Usada em `when`, `visible`, `enabled`, `hiddenWhen`... Uma condição é um objeto:
+
+| Forma                             | Significa                                               |
+| --------------------------------- | ------------------------------------------------------- |
+| `true` / `false`                  | sempre / nunca                                          |
+| `{ "all": [c, ...] }`             | todas verdadeiras                                       |
+| `{ "any": [c, ...] }`             | alguma verdadeira                                       |
+| `{ "not": c }`                    | negação                                                 |
+| `{ "campo": valor }`              | `campo == valor` (valor JSON literal, inclusive `null`) |
+| `{ "campo": { "in": [v, ...] } }` | `campo` é um dos valores                                |
+| `{ "campo": { "gt": n } }` / `lt` | maior / menor que `n`                                   |
+| `{ "campo": { "exists": true } }` | campo presente e não nulo                               |
+
+Objeto com várias chaves = todas precisam valer. `campo` é um caminho com pontos no **contexto**:
+
+- campos do snapshot (`state`, `adActive`, ...) e valores derivados (`canSeek`, `activelyPlaying`), no nível raiz;
+- `config.*`: config do player já com defaults (ex.: `config.modules.ageRating`);
+- `event.*`: dados do evento (só na máquina de estados);
+- `key`, `controlsVisible`, `focused`: só nas regras de entrada.
+
+## Valores
+
+Uma string que começa com `$` é uma referência ao contexto: `"$event.duration"`, `"$config.seekStepSeconds"`, `"$key"`. Qualquer outro valor é literal.
+
+Valor escolhido por condição: `[{ "when": c, "value": v }, { "value": padrão }]` (vale o primeiro que casar).
+
+## Máquina de estados
+
+`events.<tipo>` é uma lista de passos, aplicados em ordem. Cada passo pode ter:
+
+- `when`: só aplica se a condição valer (avaliada sobre o snapshot **atualizado pelos passos anteriores**);
+- `reset: { keep: [campos] }`: volta ao `initial`, mantendo os campos listados;
+- `set`: atribui literais;
+- `assign`: atribui referências (`$event.x`, `$campo`);
+- `effects`: pede ao SDK algo fora do estado. Hoje: `startTimer { timer, seconds }` e `cancelTimer { timer }`. Quando um timer vence, o SDK dispara o evento `timer.<nome>`.
+
+Os valores derivados são recalculados a cada avaliação. Quem chama envia, no evento `load`, `contentLive` (`content.live` ou `null`), `hasAgeRating` e `ageRatingSeconds`.
+
+## Regras de entrada
+
+`input.json#rules` é avaliada de cima para baixo; vale **a primeira** regra cujo `when` casa (sem `when` = sempre). Comandos:
+
+`showControls`, `hideControls`, `togglePlay`, `play`, `pause`, `exit`, `seekBy { steps }` (segundos = `steps * config.seekStepSeconds`), `moveFocus { direction }` e `activateFocused`, que o interpretador troca pelo `activate` do controle focado em `layout.json` (nada se não houver foco).
+
+## Grade de foco
+
+`layout.json#rows`, de cima para baixo. Controles com `enabled` falso são pulados.
+
+- Esquerda/direita: próximo item habilitado da linha; na borda, não move.
+- Cima/baixo: próxima linha com itens habilitados; a coluna é `round(proporção * (n - 1))`, com proporção `col / (len - 1)` da linha atual, ou `0.5` se a linha atual tem 1 item.
+- Foco atual inválido: vai para o primeiro item habilitado, linha a linha.
+
+## Tamanhos
+
+`theme.json#sizes` está em pixels de uma tela de 1080 de altura. Cada SDK multiplica por `alturaDoPlayer / 1080`, então o player tem a mesma proporção em qualquer tela.

@@ -1,55 +1,104 @@
 import type { PlayerSnapshot } from '@players/core';
-import { isActivelyPlaying } from '@players/core';
-import type { ControlId } from '../layout';
-import type { Strings } from '../strings';
-import { SeekBar } from './SeekBar';
+import { type Context, choose, evaluate, layout, type Strings } from '@players/spec';
+import { formatTime } from '../format';
+import { ICONS } from '../icons';
 
 interface Props {
   snapshot: PlayerSnapshot;
+  ctx: Context;
   strings: Strings;
   focused: string | null;
-  isEnabled(id: ControlId): boolean;
-  onActivate(id: ControlId): void;
-  onFocus(id: ControlId): void;
+  onActivate(id: string): void;
+  onFocus(id: string): void;
   onSeek(seconds: number): void;
 }
 
-/** Barra de controles. A ordem visual segue `CONTROL_LAYOUT` (layout.ts). */
-export function Controls(props: Props) {
-  const { snapshot, strings, focused, isEnabled, onActivate, onFocus, onSeek } = props;
-  const playing = isActivelyPlaying(snapshot);
-
-  const button = (id: ControlId, label: string, icon: string) =>
-    isEnabled(id) ? (
-      <button
-        type="button"
-        class={`pl-button${focused === id ? ' is-focused' : ''}`}
-        data-nav-id={id}
-        tabIndex={-1}
-        aria-label={label}
-        onClick={() => onActivate(id)}
-        onMouseEnter={() => onFocus(id)}
-      >
-        <span aria-hidden="true">{icon}</span>
-      </button>
-    ) : null;
-
+/** Desenha os controles seguindo spec/layout.json: uma faixa por linha da grade. */
+export function Controls({ snapshot, ctx, strings, focused, onActivate, onFocus, onSeek }: Props) {
   return (
     <div class="pl-controls">
-      {!snapshot.adActive && (
-        <SeekBar
-          snapshot={snapshot}
-          strings={strings}
-          focused={focused === 'seekbar'}
-          onSeek={onSeek}
-          onHover={() => onFocus('seekbar')}
-        />
-      )}
-      <div class="pl-controls__buttons">
-        {button('rewind', strings.rewind, '↺')}
-        {button('playPause', playing ? strings.pause : strings.play, playing ? '❚❚' : '▶')}
-        {button('forward', strings.forward, '↻')}
+      {layout.rows.map((row) => (
+        <div class="pl-controls__row" key={row.join('-')}>
+          {row.map((id) => {
+            const control = layout.controls[id];
+            if (!control || !evaluate(control.visible, ctx)) return null;
+            const label = strings[String(choose(control.label, ctx))] ?? id;
+            const isFocused = focused === id;
+            if (control.kind === 'seekbar') {
+              return choose(control.variant, ctx) === 'liveBadge' ? (
+                <span key={id} class="pl-live-badge">
+                  {strings.live}
+                </span>
+              ) : (
+                <SeekBar
+                  key={id}
+                  id={id}
+                  label={label}
+                  snapshot={snapshot}
+                  focused={isFocused}
+                  onSeek={onSeek}
+                  onHover={() => onFocus(id)}
+                />
+              );
+            }
+            if (!evaluate(control.enabled, ctx)) return null;
+            return (
+              <button
+                key={id}
+                type="button"
+                class={`pl-button${isFocused ? ' is-focused' : ''}`}
+                data-nav-id={id}
+                tabIndex={-1}
+                aria-label={label}
+                onClick={() => onActivate(id)}
+                onMouseEnter={() => onFocus(id)}
+              >
+                <span aria-hidden="true">{ICONS[String(choose(control.icon, ctx))] ?? ''}</span>
+              </button>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+interface SeekBarProps {
+  id: string;
+  label: string;
+  snapshot: PlayerSnapshot;
+  focused: boolean;
+  onSeek(seconds: number): void;
+  onHover(): void;
+}
+
+function SeekBar({ id, label, snapshot, focused, onSeek, onHover }: SeekBarProps) {
+  const { currentTime, duration } = snapshot;
+  const progress = duration > 0 && Number.isFinite(duration) ? currentTime / duration : 0;
+  const handleClick = (event: MouseEvent) => {
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    if (rect.width > 0 && duration > 0)
+      onSeek(((event.clientX - rect.left) / rect.width) * duration);
+  };
+  return (
+    <div class="pl-seekbar">
+      <span class="pl-time">{formatTime(currentTime)}</span>
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: teclado/D-PAD vem das regras da spec. */}
+      <div
+        class={`pl-seekbar__track${focused ? ' is-focused' : ''}`}
+        data-nav-id={id}
+        role="slider"
+        tabIndex={-1}
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={Math.floor(duration)}
+        aria-valuenow={Math.floor(currentTime)}
+        onClick={handleClick}
+        onMouseEnter={onHover}
+      >
+        <div class="pl-seekbar__fill" style={{ width: `${progress * 100}%` }} />
       </div>
+      <span class="pl-time">{formatTime(duration)}</span>
     </div>
   );
 }

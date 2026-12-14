@@ -1,7 +1,13 @@
 import { z } from 'zod';
 
-/** Engines de reprodução disponíveis. Cada uma é um pacote `@players/engine-*`. */
-export const EngineNameSchema = z.enum(['shaka', 'hlsjs', 'bitmovin', 'avplay']);
+// Espelho em zod de spec/config.schema.json (a fonte). A paridade é testada em
+// packages/player/src/conformance.test.ts.
+
+/**
+ * Engines de reprodução (spec/config.schema.json). No SDK web cada uma é um pacote
+ * `@players/engine-*`; `media3` é a engine nativa do SDK Android.
+ */
+export const EngineNameSchema = z.enum(['shaka', 'hlsjs', 'bitmovin', 'avplay', 'media3']);
 export type EngineName = z.infer<typeof EngineNameSchema>;
 
 const HexColor = z.string().regex(/^#([0-9a-fA-F]{6})$/, 'Use cor hexadecimal no formato #RRGGBB');

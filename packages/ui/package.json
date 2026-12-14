@@ -15,6 +15,7 @@
     "@players/config": "workspace:*",
     "@players/core": "workspace:*",
     "@players/navigation": "workspace:*",
+    "@players/spec": "workspace:*",
     "preact": "11.3.0"
   }
 }

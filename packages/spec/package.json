@@ -1,0 +1,13 @@
+{
+  "name": "@players/spec",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Interpretador TypeScript da spec (pasta /spec): condições, máquina de estados, regras de entrada, layout, tema, teclas e textos.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

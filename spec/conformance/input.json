@@ -1,0 +1,273 @@
+{
+  "description": "Regras de D-PAD. given.snapshot é aplicado sobre {initial + {\"state\": \"playing\", \"duration\": 100, \"currentTime\": 50}}; defaults: controlsVisible=true, focused=playPause, config = defaults. activateFocused já vem expandido pelo layout.",
+  "base": {
+    "snapshot": {
+      "state": "playing",
+      "duration": 100,
+      "currentTime": 50
+    },
+    "controlsVisible": true,
+    "focused": "playPause"
+  },
+  "cases": [
+    {
+      "name": "controles escondidos: seta só mostra",
+      "given": {
+        "key": "left",
+        "controlsVisible": false
+      },
+      "expect": [
+        {
+          "type": "showControls"
+        }
+      ]
+    },
+    {
+      "name": "controles escondidos: OK só mostra",
+      "given": {
+        "key": "enter",
+        "controlsVisible": false
+      },
+      "expect": [
+        {
+          "type": "showControls"
+        }
+      ]
+    },
+    {
+      "name": "voltar tocando com controles visíveis esconde",
+      "given": {
+        "key": "back"
+      },
+      "expect": [
+        {
+          "type": "hideControls"
+        }
+      ]
+    },
+    {
+      "name": "voltar com controles escondidos sai",
+      "given": {
+        "key": "back",
+        "controlsVisible": false
+      },
+      "expect": [
+        {
+          "type": "exit"
+        }
+      ]
+    },
+    {
+      "name": "voltar pausado sai",
+      "given": {
+        "key": "back",
+        "snapshot": {
+          "state": "paused"
+        }
+      },
+      "expect": [
+        {
+          "type": "exit"
+        }
+      ]
+    },
+    {
+      "name": "seta direita no seekbar avança",
+      "given": {
+        "key": "right",
+        "focused": "seekbar"
+      },
+      "expect": [
+        {
+          "type": "showControls"
+        },
+        {
+          "type": "seekBy",
+          "steps": 1
+        }
+      ]
+    },
+    {
+      "name": "seta esquerda no seekbar volta",
+      "given": {
+        "key": "left",
+        "focused": "seekbar"
+      },
+      "expect": [
+        {
+          "type": "showControls"
+        },
+        {
+          "type": "seekBy",
+          "steps": -1
+        }
+      ]
+    },
+    {
+      "name": "seta fora do seekbar move o foco",
+      "given": {
+        "key": "up"
+      },
+      "expect": [
+        {
+          "type": "showControls"
+        },
+        {
+          "type": "moveFocus",
+          "direction": "up"
+        }
+      ]
+    },
+    {
+      "name": "seekbar em ao vivo move o foco em vez de buscar",
+      "given": {
+        "key": "right",
+        "focused": "seekbar",
+        "snapshot": {
+          "live": true
+        }
+      },
+      "expect": [
+        {
+          "type": "showControls"
+        },
+        {
+          "type": "moveFocus",
+          "direction": "right"
+        }
+      ]
+    },
+    {
+      "name": "tecla de mídia funciona com controles escondidos",
+      "given": {
+        "key": "playPause",
+        "controlsVisible": false
+      },
+      "expect": [
+        {
+          "type": "showControls"
+        },
+        {
+          "type": "togglePlay"
+        }
+      ]
+    },
+    {
+      "name": "stop pausa",
+      "given": {
+        "key": "stop"
+      },
+      "expect": [
+        {
+          "type": "showControls"
+        },
+        {
+          "type": "pause"
+        }
+      ]
+    },
+    {
+      "name": "avançar rápido busca",
+      "given": {
+        "key": "fastForward",
+        "controlsVisible": false
+      },
+      "expect": [
+        {
+          "type": "showControls"
+        },
+        {
+          "type": "seekBy",
+          "steps": 1
+        }
+      ]
+    },
+    {
+      "name": "avançar rápido durante anúncio não busca",
+      "given": {
+        "key": "fastForward",
+        "snapshot": {
+          "adActive": true
+        }
+      },
+      "expect": [
+        {
+          "type": "showControls"
+        }
+      ]
+    },
+    {
+      "name": "OK no play/pause alterna",
+      "given": {
+        "key": "enter"
+      },
+      "expect": [
+        {
+          "type": "showControls"
+        },
+        {
+          "type": "togglePlay"
+        }
+      ]
+    },
+    {
+      "name": "OK no avançar busca",
+      "given": {
+        "key": "enter",
+        "focused": "forward"
+      },
+      "expect": [
+        {
+          "type": "showControls"
+        },
+        {
+          "type": "seekBy",
+          "steps": 1
+        }
+      ]
+    },
+    {
+      "name": "OK no voltar busca para trás",
+      "given": {
+        "key": "enter",
+        "focused": "rewind"
+      },
+      "expect": [
+        {
+          "type": "showControls"
+        },
+        {
+          "type": "seekBy",
+          "steps": -1
+        }
+      ]
+    },
+    {
+      "name": "OK no seekbar alterna",
+      "given": {
+        "key": "enter",
+        "focused": "seekbar"
+      },
+      "expect": [
+        {
+          "type": "showControls"
+        },
+        {
+          "type": "togglePlay"
+        }
+      ]
+    },
+    {
+      "name": "OK sem foco só mostra",
+      "given": {
+        "key": "enter",
+        "focused": null
+      },
+      "expect": [
+        {
+          "type": "showControls"
+        }
+      ]
+    }
+  ]
+}

@@ -18,6 +18,8 @@
     "@players/engine-hlsjs": "workspace:*",
     "@players/engine-shaka": "workspace:*",
     "@players/navigation": "workspace:*",
-    "@players/ui": "workspace:*"
+    "@players/spec": "workspace:*",
+    "@players/ui": "workspace:*",
+    "zod": "4.6.7"
   }
 }

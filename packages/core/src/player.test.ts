@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPlayerCore } from './player';
 import type { Plugin, PluginContext } from './plugin';
-import { ageRatingPlugin } from './plugins/age-rating';
 import { createFakeEngine } from './testing/fake-engine';
 
 const url = 'https://cdn.example.com/a.m3u8';
@@ -81,13 +80,13 @@ describe('createPlayerCore', () => {
   });
 });
 
-describe('ageRatingPlugin', () => {
+describe('classificação indicativa (regra da spec + timers do core)', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
   it('mostra o selo ao começar a tocar e esconde após displaySeconds', async () => {
     const engine = createFakeEngine();
-    const player = createPlayerCore({ config: {}, engine, plugins: [ageRatingPlugin] });
+    const player = createPlayerCore({ config: {}, engine });
     await player.load({ url, ageRating: { rating: '16', displaySeconds: 3 } });
     expect(player.getSnapshot().ageRatingVisible).toBe(true);
     vi.advanceTimersByTime(3000);
@@ -107,7 +106,7 @@ describe('ageRatingPlugin', () => {
     const player = createPlayerCore({
       config: { modules: { ads: true }, autoplay: false },
       engine,
-      plugins: [ads, ageRatingPlugin],
+      plugins: [ads],
     });
     await player.load({ url, ageRating: { rating: '16' } });
     dispatch({ type: 'adBreakStart' });
@@ -118,12 +117,11 @@ describe('ageRatingPlugin', () => {
     expect(player.getSnapshot().ageRatingVisible).toBe(true);
   });
 
-  it('não registra quando o módulo está desligado', async () => {
+  it('não aparece quando o módulo está desligado', async () => {
     const engine = createFakeEngine();
     const player = createPlayerCore({
       config: { modules: { ageRating: false } },
       engine,
-      plugins: [ageRatingPlugin],
     });
     await player.load({ url, ageRating: { rating: '16' } });
     expect(player.getSnapshot().ageRatingVisible).toBe(false);

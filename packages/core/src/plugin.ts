@@ -3,7 +3,10 @@ import type { Player } from './player';
 import type { ControlAction } from './state';
 
 /** Ações que plugins podem disparar. Comandos de reprodução vão por `player.play()` etc. */
-export type PluginAction = Exclude<ControlAction, { type: 'load' } | { type: 'reset' }>;
+export type PluginAction = Extract<
+  ControlAction,
+  { type: 'adBreakStart' } | { type: 'adBreakEnd' }
+>;
 
 export interface PluginContext {
   player: Player;
@@ -18,7 +21,8 @@ export interface PluginContext {
 }
 
 /**
- * Plugin = funcionalidade liga/desliga (ads, analytics, classificação indicativa...).
+ * Plugin = funcionalidade de fornecedor liga/desliga (ads, analytics...).
+ * Regras do produto não são plugins: elas vivem na spec (pasta /spec).
  * Se `name` é uma chave de `config.modules` e o módulo está `false`, o plugin não é registrado.
  */
 export interface Plugin {

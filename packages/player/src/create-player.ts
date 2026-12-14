@@ -1,11 +1,5 @@
 import { type PlayerConfigInput, parsePlayerConfig } from '@players/config';
-import {
-  ageRatingPlugin,
-  createPlayerCore,
-  type EngineFactory,
-  type Player,
-  type Plugin,
-} from '@players/core';
+import { createPlayerCore, type EngineFactory, type Player, type Plugin } from '@players/core';
 import { type MountedUi, mountPlayerUi } from '@players/ui';
 import { ENGINES } from './engines';
 import { detectPlatform, exitApp, type Platform, setupRemoteKeys } from './platform';
@@ -49,14 +43,18 @@ export async function createPlayer(
   adContainer.className = 'pl-ad-container';
   container.appendChild(adContainer);
 
-  const engineFactory = options.engine ?? (await ENGINES[config.engine]());
+  const loadEngine = ENGINES[config.engine];
+  if (!options.engine && !loadEngine) {
+    throw new Error(`Engine "${config.engine}" não existe no SDK web.`);
+  }
+  const engineFactory = options.engine ?? (await (loadEngine as () => Promise<EngineFactory>)());
   const engine = engineFactory({ options: config.engineOptions });
   engine.attach(video);
 
   const player = createPlayerCore({
     config,
     engine,
-    plugins: [ageRatingPlugin, ...(options.plugins ?? [])],
+    plugins: options.plugins ?? [],
     dom: { video, adContainer },
   });
 

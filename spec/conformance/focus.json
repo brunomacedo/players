@@ -1,0 +1,39 @@
+{
+  "description": "Grade de foco de spec/layout.json#rows. enabled omitido = todos. start inválido = primeiro habilitado (ordem das linhas). Cima/baixo mantém a posição proporcional; de linha com 1 item vai para o centro (arredondado).",
+  "cases": [
+    {
+      "name": "navega na linha de botões",
+      "start": "rewind",
+      "moves": ["right", "right", "right"],
+      "expect": ["playPause", "forward", null],
+      "expectCurrent": "forward"
+    },
+    {
+      "name": "sobe para o seekbar e para no topo",
+      "start": "forward",
+      "moves": ["up", "up"],
+      "expect": ["seekbar", null]
+    },
+    {
+      "name": "do seekbar desce para o centro",
+      "start": "seekbar",
+      "moves": ["down"],
+      "expect": ["playPause"]
+    },
+    {
+      "name": "pula controles desabilitados",
+      "enabled": ["playPause"],
+      "start": "playPause",
+      "moves": ["up", "left", "right"],
+      "expect": [null, null, null]
+    },
+    {
+      "name": "foco inicial inválido vai para o primeiro habilitado",
+      "enabled": ["rewind", "playPause", "forward"],
+      "start": "seekbar",
+      "moves": [],
+      "expect": [],
+      "expectCurrent": "rewind"
+    }
+  ]
+}

@@ -4,16 +4,32 @@ Leia este arquivo inteiro antes de mudar qualquer coisa. Ele é curto de propós
 
 ## O que é
 
-Player de vídeo produtizado (estilo Bitmovin) para vários clientes. **Um único código TypeScript** roda em web, Samsung Tizen, LG webOS e Android TV. Layout, navegação D-PAD e regras de negócio são iguais em todas as plataformas e saem juntos na mesma versão.
+Player de vídeo produtizado (estilo Bitmovin) para vários clientes, com **SDKs nativos por plataforma** que seguem **uma única spec**:
+
+- **`spec/`** (JSON, sem código) é a fonte da verdade: config, máquina de estados, layout, regras de D-PAD, tema, textos, classificação indicativa, teclas.
+- **`spec/conformance/`** são casos de teste que **todo SDK** roda. É o que garante comportamento idêntico entre linguagens.
+- **SDK web** (TypeScript, `packages/`): web, Samsung Tizen e LG webOS.
+- **SDK Android** (Kotlin, Media3, Compose for TV): Android TV / Google TV. Em construção.
+
+Layout, navegação e regras são iguais em todas as plataformas e saem juntos na mesma versão.
+
+## Fluxo para qualquer mudança de comportamento
+
+1. Mude a `spec/` (veja `spec/README.md` para a linguagem de condições).
+2. Adicione/ajuste casos em `spec/conformance/`.
+3. Ajuste cada SDK até os casos passarem. Não escreva regra de produto direto num SDK.
 
 ## Mapa do repositório
 
 ```
-packages/
-  config/          Schemas zod da config do player e do conteúdo. Fonte da verdade dos tipos.
-  core/            Headless: reducer de estado, contrato de engine, plugins, regra da classificação indicativa.
-  navigation/      D-PAD headless: teclas por plataforma (keys.ts) e grade de foco (focus-grid.ts).
-  ui/              Preact. Layout fixo (layout.ts), regras de entrada (input-rules.ts), componentes, CSS.
+spec/              FONTE DA VERDADE (JSON). Leia spec/README.md.
+  conformance/     Casos de teste compartilhados por todos os SDKs.
+packages/          SDK web (TypeScript):
+  spec/            Interpretador TS da spec: condições, máquina de estados, regras de entrada.
+  config/          Espelho zod de spec/config.schema.json (paridade testada).
+  core/            Headless: executa a máquina de estados da spec, timers, contrato de engine, plugins.
+  navigation/      Teclas (spec/keys.json) e algoritmo da grade de foco.
+  ui/              Preact: desenha controles/overlays de spec/layout.json, tokens de spec/theme.json, CSS.
   engine-shaka/    Adapter Shaka Player (padrão).
   engine-hlsjs/    Adapter hls.js.
   engine-bitmovin/ STUB.
@@ -29,11 +45,13 @@ docs/              Arquitetura, config, D-PAD, plataformas, versionamento, anún
 ## Regras de dependência (não quebre)
 
 ```
+spec  <-  config, core, navigation, ui
 config  <-  core  <-  engine-*, plugin-*
 config, core, navigation  <-  ui
 tudo  <-  player  <-  apps/*
 ```
 
+- `packages/spec` só lê JSON e avalia regras: sem DOM, sem engine.
 - `core` e `navigation` **não** importam Preact nem tocam em DOM de UI.
 - Só `engine-*` importam bibliotecas de engine (shaka-player, hls.js...).
 - Shells (`apps/tizen|webos|androidtv`) **não têm regra de negócio**. Se você está escrevendo lógica num shell, ela pertence a um pacote.
@@ -41,26 +59,28 @@ tudo  <-  player  <-  apps/*
 
 ## Onde mexer para...
 
-| Tarefa                    | Arquivo(s)                                                                                                       |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Novo campo de config      | `packages/config/src/*-config.ts` + teste em `config.test.ts` + `docs/config.md`                                 |
-| Nova regra de reprodução  | `packages/core/src/state.ts` (reducer puro) ou um plugin                                                         |
-| Novo módulo liga/desliga  | chave em `ModulesSchema` + plugin com `name` igual                                                               |
-| Nova regra de tecla/D-PAD | `packages/ui/src/input-rules.ts` (função pura) + teste                                                           |
-| Novo botão nos controles  | `ControlId`, `CONTROL_LAYOUT`, `isControlEnabled` em `layout.ts`; `activate` em `input-rules.ts`; `Controls.tsx` |
-| Nova engine               | pacote `engine-x` implementando `EngineAdapter` + `ENGINES` em `player/src/engines.ts` + `EngineNameSchema`      |
-| Novo keyCode de TV        | `packages/navigation/src/keys.ts` + teste                                                                        |
-| Texto da UI               | `packages/ui/src/strings.ts` (pt-BR é padrão e fallback)                                                         |
+| Tarefa                                     | Arquivo(s)                                                                                                       |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| Novo campo de config                       | `spec/config.schema.json` + `spec/conformance/config.json` + zod em `packages/config` + `docs/config.md`         |
+| Nova regra de reprodução                   | `spec/state-machine.json` + `spec/conformance/reducer.json`                                                      |
+| Nova regra de tecla/D-PAD                  | `spec/input.json` + `spec/conformance/input.json`                                                                |
+| Novo botão nos controles                   | `spec/layout.json` (rows + controls) + texto em `spec/strings/*` + ícone em `packages/ui/src/icons.ts`           |
+| Tamanho, cor fixa, duração                 | `spec/theme.json`                                                                                                |
+| Texto da UI                                | `spec/strings/*.json` (pt-BR é padrão e fallback)                                                                |
+| Novo keyCode de TV                         | `spec/keys.json` + `spec/conformance/keys.json`                                                                  |
+| Novo módulo de fornecedor (ads, analytics) | chave em `modules` do schema + plugin com `name` igual                                                           |
+| Nova engine web                            | pacote `engine-x` implementando `EngineAdapter` + `ENGINES` em `player/src/engines.ts` + enum no schema e no zod |
 
 ## Convenções
 
 - TypeScript estrito. Sem `any`; use `unknown` e valide.
 - Arquivos pequenos, uma responsabilidade. Funções puras sempre que possível (reducer, `decideInput`, `focus-grid`) — são elas que levam os testes.
-- Tipos vêm do schema: `z.infer` em `packages/config`. Não duplique tipos à mão.
+- Nenhum valor de regra (estado, tecla, tamanho, texto, cor da classificação) escrito em código de SDK: leia da spec.
+- No SDK web, tipos de config vêm do zod (`z.infer`), que espelha `spec/config.schema.json`; a paridade é testada.
 - Pacotes internos exportam `src/index.ts` direto (sem build por pacote). Quem compila é o Vite do `apps/web`.
 - Identificadores e código em inglês; documentação, mensagens de erro de config e textos da UI em pt-BR.
 - CSS precisa rodar em Chromium 63 (Tizen 5): **sem** flex `gap`, `inset`, `aspect-ratio`, container queries. Sem top-level await no app.
-- Toda feature nova vem com teste. Teste a regra (função pura), não o detalhe de render.
+- Toda regra nova vem com caso em `spec/conformance/`. Testes de SDK cobrem só o que é específico da plataforma.
 
 ## Comandos
 
@@ -77,7 +97,7 @@ pnpm changeset    # registra a mudança para o próximo release
 
 ## Definição de pronto
 
-1. `pnpm check` passa.
+1. `pnpm check` passa (inclui os testes de conformidade e a integridade da spec).
 2. Mudança de comportamento tem changeset (`pnpm changeset`).
 3. Docs em `docs/` atualizadas se mudou config, arquitetura ou navegação.
 4. Nenhuma regra nova em shell de plataforma.

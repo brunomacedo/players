@@ -1,24 +1,18 @@
 import type { AgeRating } from '@players/config';
-import type { Strings } from '../strings';
-import { BR_AGE_RATING_COLORS } from '../theme';
+import { ageRatings, format, type Strings } from '@players/spec';
 
 interface Props {
   rating: AgeRating;
   strings: Strings;
 }
 
-/** Selo de classificação indicativa + descritores de conteúdo (canto superior esquerdo). */
+/** Selo de classificação indicativa + descritores (cores e rótulos: spec/age-ratings.json). */
 export function AgeRatingBadge({ rating, strings }: Props) {
-  const label =
-    rating.rating === 'L'
-      ? strings.ageRatingFree
-      : strings.ageRatingYears.replace('{n}', rating.rating);
+  const entry = ageRatings[rating.system]?.[rating.rating];
+  const label = entry ? format(strings[entry.label] ?? '', { age: entry.age ?? '' }) : '';
   return (
     <div class="pl-age-rating" role="note" aria-label={label}>
-      <span
-        class="pl-age-rating__badge"
-        style={{ backgroundColor: BR_AGE_RATING_COLORS[rating.rating] }}
-      >
+      <span class="pl-age-rating__badge" style={{ backgroundColor: entry?.color }}>
         {rating.rating}
       </span>
       {rating.descriptors.length > 0 && (

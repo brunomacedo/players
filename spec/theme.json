@@ -1,0 +1,30 @@
+{
+  "reference": { "width": 1920, "height": 1080 },
+  "sizes": {
+    "edgeX": 64,
+    "edgeY": 48,
+    "fontBody": 28,
+    "fontSmall": 22,
+    "buttonSize": 88,
+    "buttonGap": 16,
+    "focusScale": 1.12,
+    "seekbarHeight": 10,
+    "seekbarFocusedHeight": 18,
+    "seekbarGap": 32,
+    "timeWidth": 140,
+    "badgeSize": 64,
+    "badgeFont": 34,
+    "badgeRadius": 8,
+    "logoMaxHeight": 80,
+    "logoMaxWidth": 256,
+    "spinnerSize": 96
+  },
+  "durationsMs": {
+    "focus": 150
+  },
+  "colors": {
+    "overlayGradientFrom": "rgba(0,0,0,0.75)",
+    "buttonIdle": "rgba(255,255,255,0.15)",
+    "seekbarTrack": "rgba(255,255,255,0.3)"
+  }
+}
