@@ -60,4 +60,7 @@ jobs:
           arch: x86_64
           disable-animations: true
           working-directory: sdks/android
-          script: ./gradlew :player:connectedDebugAndroidTest --console=plain
+          # Contrato de engine e, depois, o mesmo `pnpm android:run` que roda na máquina do dev.
+          script: |
+            ./gradlew :player:connectedDebugAndroidTest --console=plain
+            bash ../../scripts/android-run.sh
