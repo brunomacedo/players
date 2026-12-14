@@ -1,0 +1,113 @@
+{
+  "description": "Contrato de engine (spec/engine.json) com mídia de verdade (spec/fixtures). Cada SDK roda cada caso em toda engine que declara o formato e o DRM do conteúdo. Passos: do = comando no player; waitForEvent = espera um evento da engine que case com a condição; waitForState = espera o snapshot casar. expect.snapshot é parcial e vale no fim.",
+  "timeoutSeconds": 20,
+  "contents": {
+    "mp4": { "fixture": "sample.mp4", "format": "mp4" },
+    "hls": { "fixture": "hls/master.m3u8", "format": "hls" },
+    "dash-clearkey": {
+      "fixture": "clearkey/manifest.mpd",
+      "format": "dash",
+      "drm": {
+        "clearkey": {
+          "keys": { "8a5f3ab0e1d24c55a1b2c3d4e5f60718": "1f2e3d4c5b6a79880a1b2c3d4e5f6071" }
+        }
+      }
+    },
+    "hls-inexistente": { "fixture": "nao-existe/master.m3u8", "format": "hls" },
+    "dash-inexistente": { "fixture": "nao-existe/manifest.mpd", "format": "dash" },
+    "mp4-so-fairplay": {
+      "fixture": "sample.mp4",
+      "format": "mp4",
+      "drm": {
+        "fairplay": {
+          "licenseUrl": "https://lic.example.com/fps",
+          "certificateUrl": "https://lic.example.com/cert"
+        }
+      },
+      "unsupportedKeySystem": "fairplay"
+    }
+  },
+  "cases": [
+    {
+      "name": "VOD MP4: carrega, toca, busca e pausa",
+      "content": "mp4",
+      "steps": [
+        { "do": "load" },
+        { "waitForEvent": { "type": "ready", "duration": { "gt": 30 }, "live": false } },
+        { "do": "play" },
+        { "waitForEvent": { "type": "playing" } },
+        { "waitForEvent": { "type": "time", "currentTime": { "gt": 0.3 } } },
+        { "do": "seek", "seconds": 20 },
+        { "waitForEvent": { "type": "time", "currentTime": { "gt": 19.5 } } },
+        { "do": "pause" },
+        { "waitForState": { "state": "paused" } }
+      ],
+      "expect": { "snapshot": { "state": "paused", "hasStarted": true, "live": false } }
+    },
+    {
+      "name": "VOD MP4: chega ao fim",
+      "content": "mp4",
+      "steps": [
+        { "do": "load" },
+        { "waitForState": { "state": "ready" } },
+        { "do": "seek", "seconds": 38 },
+        { "do": "play" },
+        { "waitForState": { "state": "ended" } }
+      ],
+      "expect": { "snapshot": { "state": "ended" } }
+    },
+    {
+      "name": "volume e mudo voltam como evento",
+      "content": "mp4",
+      "steps": [
+        { "do": "load" },
+        { "waitForState": { "state": "ready" } },
+        { "do": "setVolume", "value": 0.5 },
+        { "waitForEvent": { "type": "volume", "volume": 0.5 } },
+        { "do": "setMuted", "value": true },
+        { "waitForEvent": { "type": "volume", "muted": true } }
+      ],
+      "expect": { "snapshot": { "volume": 0.5, "muted": true } }
+    },
+    {
+      "name": "HLS: carrega e toca",
+      "content": "hls",
+      "steps": [
+        { "do": "load" },
+        { "waitForEvent": { "type": "ready", "duration": { "gt": 10 }, "live": false } },
+        { "do": "play" },
+        { "waitForEvent": { "type": "time", "currentTime": { "gt": 1 } } }
+      ],
+      "expect": { "snapshot": { "state": "playing", "hasStarted": true } }
+    },
+    {
+      "name": "DASH com DRM ClearKey: decifra e toca",
+      "content": "dash-clearkey",
+      "steps": [
+        { "do": "load" },
+        { "waitForEvent": { "type": "ready", "duration": { "gt": 10 }, "live": false } },
+        { "do": "play" },
+        { "waitForEvent": { "type": "time", "currentTime": { "gt": 1 } } }
+      ],
+      "expect": { "snapshot": { "state": "playing", "live": false, "errorCode": null } }
+    },
+    {
+      "name": "HLS inexistente vira erro NETWORK",
+      "content": "hls-inexistente",
+      "steps": [{ "do": "load" }, { "waitForState": { "state": "error" } }],
+      "expect": { "snapshot": { "state": "error", "errorCode": "NETWORK" } }
+    },
+    {
+      "name": "DASH inexistente vira erro NETWORK",
+      "content": "dash-inexistente",
+      "steps": [{ "do": "load" }, { "waitForState": { "state": "error" } }],
+      "expect": { "snapshot": { "state": "error", "errorCode": "NETWORK" } }
+    },
+    {
+      "name": "DRM que o aparelho não tem vira erro DRM antes de carregar",
+      "content": "mp4-so-fairplay",
+      "steps": [{ "do": "load" }, { "waitForState": { "state": "error" } }],
+      "expect": { "snapshot": { "state": "error", "errorCode": "DRM" } }
+    }
+  ]
+}

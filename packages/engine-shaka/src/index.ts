@@ -19,7 +19,7 @@ const MIME: Record<string, string> = {
 
 /** Config de DRM do projeto -> config `drm` do Shaka. */
 export function toShakaDrmConfig(drm: Drm | undefined): Record<string, unknown> {
-  if (!drm) return { servers: {}, advanced: {} };
+  if (!drm) return { servers: {}, advanced: {}, clearKeys: {} };
   const servers: Record<string, string> = {};
   const advanced: Record<string, Record<string, unknown>> = {};
   if (drm.widevine) {
@@ -37,7 +37,7 @@ export function toShakaDrmConfig(drm: Drm | undefined): Record<string, unknown> 
       serverCertificateUri: drm.fairplay.certificateUrl,
     };
   }
-  return { servers, advanced };
+  return { servers, advanced, clearKeys: drm.clearkey?.keys ?? {} };
 }
 
 function toPlayerError(error: shaka.util.Error): PlayerError {
@@ -64,6 +64,10 @@ export const createShakaEngine: EngineFactory = ({ options }) => {
 
   const engine: EngineAdapter = {
     name: 'shaka',
+    capabilities: {
+      formats: ['hls', 'dash', 'mp4'],
+      keySystems: ['widevine', 'playready', 'fairplay', 'clearkey'],
+    },
     ...videoElementControls(() => video),
 
     attach(el) {

@@ -138,3 +138,15 @@ export interface KeysSpec {
 }
 
 export type Strings = Record<string, string>;
+
+export type KeySystem = 'widevine' | 'playready' | 'fairplay' | 'clearkey';
+
+export interface EngineSpec {
+  commands: string[];
+  events: Record<string, Record<string, string>>;
+  errorCodes: string[];
+  drm: {
+    keySystems: Record<KeySystem, { eme: string; uuid: string }>;
+    preference: Record<string, KeySystem[]>;
+  };
+}

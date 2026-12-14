@@ -1,0 +1,12 @@
+#EXTM3U
+#EXT-X-VERSION:6
+## Generated with https://github.com/shaka-project/shaka-packager version v3.4.2-c819dea-release
+#EXT-X-TARGETDURATION:5
+#EXT-X-PLAYLIST-TYPE:VOD
+#EXTINF:4.040,
+audio_1.ts
+#EXTINF:3.994,
+audio_2.ts
+#EXTINF:3.994,
+audio_3.ts
+#EXT-X-ENDLIST

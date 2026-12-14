@@ -19,6 +19,7 @@ import {
   type NavKey,
   type SpecEvent,
   type SpecSnapshot,
+  selectKeySystem,
   stateMachine,
 } from '@players/spec';
 import { describe, expect, it } from 'vitest';
@@ -134,10 +135,28 @@ describe('conformance: config', () => {
   });
 });
 
+describe('conformance: drm', () => {
+  const { cases } = read<{
+    cases: Array<{
+      name: string;
+      platform: string;
+      configured: string[];
+      supported: string[];
+      expect: string | null;
+    }>;
+  }>('conformance/drm.json');
+  it.each(cases.map((c) => [c.name, c] as const))('%s', (_name, c) => {
+    expect(selectKeySystem(c.platform, c.configured, c.supported)).toBe(c.expect);
+  });
+});
+
 describe('conformance: arquivos de conformidade', () => {
+  // engine.json precisa de mídia e navegador de verdade: roda em apps/web/e2e/contract.e2e.mjs.
   it('todos os arquivos têm runner', () => {
     expect(readdirSync(join(SPEC, 'conformance')).sort()).toEqual([
       'config.json',
+      'drm.json',
+      'engine.json',
       'focus.json',
       'input.json',
       'keys.json',

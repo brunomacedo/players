@@ -1,6 +1,7 @@
 import { keys } from '@players/spec';
 
-export type Platform = 'web' | 'tizen' | 'webos' | 'androidtv';
+/** Também é a chave de spec/engine.json#drm.preference. */
+export type Platform = 'web' | 'tizen' | 'webos';
 
 interface TvGlobals {
   tizen?: {
@@ -8,8 +9,6 @@ interface TvGlobals {
     tvinputdevice?: { registerKeyBatch(keys: string[]): void };
   };
   webOS?: { platformBack(): void };
-  /** Bridge injetado pelo shell Android TV (MainActivity.kt). */
-  PlayersAndroid?: { exit(): void };
 }
 
 const globals = () => globalThis as unknown as TvGlobals;
@@ -19,7 +18,6 @@ export function detectPlatform(): Platform {
   const g = globals();
   if (g.tizen) return 'tizen';
   if (g.webOS || /Web0S|webOS/i.test(navigator.userAgent)) return 'webos';
-  if (g.PlayersAndroid) return 'androidtv';
   return 'web';
 }
 
@@ -32,9 +30,6 @@ export function exitApp(platform: Platform): void {
       break;
     case 'webos':
       g.webOS?.platformBack();
-      break;
-    case 'androidtv':
-      g.PlayersAndroid?.exit();
       break;
     case 'web':
       // Na web o player vive dentro do site do cliente: quem decide é o `onExit`.

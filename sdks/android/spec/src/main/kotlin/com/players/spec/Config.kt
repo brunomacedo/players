@@ -18,7 +18,7 @@ class ConfigException(val issues: List<String>) :
  * Valida e aplica defaults lendo spec/config.schema.json diretamente (sem espelho manual).
  * Suporta o subconjunto de JSON Schema que a spec usa: type, properties, required, default,
  * enum, const, pattern, format uri, minimum, maximum, minLength, minProperties, items,
- * additionalProperties, $ref e allOf. Propriedades desconhecidas são descartadas.
+ * additionalProperties, propertyNames, $ref e allOf. Propriedades desconhecidas são descartadas.
  */
 class ConfigParser(private val spec: Spec) {
     private val defs = spec.configSchema["\$defs"]!!.jsonObject
@@ -85,6 +85,9 @@ class ConfigParser(private val spec: Spec) {
         }
         node["minProperties"]?.jsonPrimitive?.content?.toInt()?.let { min ->
             if (value.size < min) issues += "${path.ifEmpty { "(raiz)" }}: precisa de ao menos $min campo(s)"
+        }
+        node["propertyNames"]?.jsonObject?.let { names ->
+            value.keys.forEach { key -> validate(names, JsonPrimitive(key), "$path$key (nome).", issues) }
         }
         if (props == null && extra == null) return value
         val out = linkedMapOf<String, JsonElement>()

@@ -22,6 +22,7 @@ export const createAvPlayEngine: EngineFactory = () => {
   };
   return {
     name: 'avplay',
+    capabilities: { formats: [], keySystems: [] },
     attach: () => {},
     load: async () => notImplemented(),
     play: async () => notImplemented(),

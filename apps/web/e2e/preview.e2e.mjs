@@ -1,6 +1,6 @@
 // Teste ponta a ponta do SDK web num navegador real (Chromium via Playwright).
 // Roda contra o build de produção (apps/web/dist/preview.html) com o vídeo local
-// apps/web/public/fixtures/sample.mp4, sem depender de rede.
+// spec/fixtures/sample.mp4, sem depender de rede.
 // Uso: pnpm e2e (faz o build antes).
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';

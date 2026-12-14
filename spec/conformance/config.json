@@ -139,6 +139,44 @@
       "valid": false
     },
     {
+      "name": "ClearKey com KID e chave em hexadecimal",
+      "target": "content",
+      "input": {
+        "url": "https://cdn.example.com/a.mpd",
+        "drm": {
+          "clearkey": {
+            "keys": { "8a5f3ab0e1d24c55a1b2c3d4e5f60718": "1f2e3d4c5b6a79880a1b2c3d4e5f6071" }
+          }
+        }
+      },
+      "valid": true,
+      "expect": {
+        "drm": {
+          "clearkey": {
+            "keys": { "8a5f3ab0e1d24c55a1b2c3d4e5f60718": "1f2e3d4c5b6a79880a1b2c3d4e5f6071" }
+          }
+        }
+      }
+    },
+    {
+      "name": "ClearKey com chave fora do formato",
+      "target": "content",
+      "input": {
+        "url": "https://cdn.example.com/a.mpd",
+        "drm": { "clearkey": { "keys": { "8a5f3ab0e1d24c55a1b2c3d4e5f60718": "curta" } } }
+      },
+      "valid": false
+    },
+    {
+      "name": "ClearKey com KID fora do formato",
+      "target": "content",
+      "input": {
+        "url": "https://cdn.example.com/a.mpd",
+        "drm": { "clearkey": { "keys": { "KID": "1f2e3d4c5b6a79880a1b2c3d4e5f6071" } } }
+      },
+      "valid": false
+    },
+    {
       "name": "url obrigatória",
       "target": "content",
       "input": {

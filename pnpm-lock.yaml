@@ -37,6 +37,12 @@ importers:
 
   apps/web:
     dependencies:
+      '@players/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@players/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@players/player':
         specifier: workspace:*
         version: link:../../packages/player
