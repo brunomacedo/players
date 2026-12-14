@@ -10,33 +10,30 @@ Kotlin + Media3 + Compose. Mesmas regras do SDK web: tudo vem de `spec/` (veja o
 
 ## Rodar o app de exemplo no emulador Android TV
 
-Pré-requisitos (uma vez só):
-
-1. **JDK 17 ou mais novo** (o do Android Studio serve).
-2. **Android SDK**: com o Android Studio instalado, ele já existe. O Gradle acha o SDK pela variável
-   `ANDROID_HOME`, ou por um arquivo `sdks/android/local.properties` com `sdk.dir=/caminho/do/sdk`
-   (no Mac costuma ser `~/Library/Android/sdk`). O Android Studio cria esse arquivo ao abrir a pasta.
-3. `adb` no PATH (`$ANDROID_HOME/platform-tools`).
-
-Com o emulador Android TV ligado (Android Studio > Device Manager > ▶), na raiz do repositório:
+Pré-requisitos: **JDK 17** (ou o Android Studio, que traz um) e o **Android SDK** com um emulador
+Android TV criado no Device Manager do Android Studio. Na raiz do repositório:
 
 ```bash
 pnpm android:run
 ```
 
-Isso compila, instala e abre o app. É o mesmo que:
+O script (`scripts/android-run.sh`) resolve sozinho:
 
-```bash
-cd sdks/android
-./gradlew :sample:installDebug                         # Windows: gradlew.bat :sample:installDebug
-adb shell am start -n com.players.sample/.MainActivity
-```
+- acha o Android SDK (`ANDROID_SDK_ROOT`, `ANDROID_HOME`, `~/Library/Android/sdk` ou `~/Android/Sdk`)
+  e cria `sdks/android/local.properties` se faltar;
+- escolhe um JDK compatível (17 a 24) se o `java` do PATH não servir;
+- usa o `adb` do SDK (não precisa estar no PATH);
+- se nenhum aparelho estiver ligado, sobe um emulador (prefere um AVD de TV) e espera o boot;
+- compila, instala e abre o app.
 
 O app também aparece na tela inicial da TV como **Players**. Use o D-PAD do emulador
 (setas, OK e Voltar). O vídeo de exemplo vem da internet (Angel One, DASH).
 
-Com mais de um aparelho/emulador conectado, escolha um: `adb devices` e depois
+Para escolher: `AVD=Nome_do_AVD pnpm android:run` ou, com vários aparelhos ligados,
 `ANDROID_SERIAL=emulator-5554 pnpm android:run`.
+
+Sem o script (manual): `cd sdks/android && ./gradlew :sample:installDebug` e
+`adb shell am start -n com.players.sample/.MainActivity`.
 
 Pelo Android Studio: **Open** > pasta `sdks/android`, escolha a configuração `sample` e clique em Run.
 
