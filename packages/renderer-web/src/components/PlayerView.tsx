@@ -1,20 +1,17 @@
 import type { PlayerConfig } from '@players/config';
 import type { Player } from '@players/core';
-import { createFocusGrid, type FocusGrid, type NavKey } from '@players/navigation';
+import type { NavKey } from '@players/navigation';
 import {
-  activateControl,
   buildScene,
   buildView,
-  type Context,
-  choose,
-  decideInput,
-  evaluate,
-  layout,
+  initUi,
+  reduceUi,
   theme,
-  type UiCommand,
-  uiContext,
+  type UiEffect,
+  type UiEvent,
+  type UiReducerState,
 } from '@players/spec';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { useSnapshot } from '../use-snapshot';
 import { Scene } from './Scene';
 
@@ -27,70 +24,32 @@ export interface PlayerViewProps {
 }
 
 /**
- * Player a partir da spec: o que aparece vem de buildView (spec/layout.json), onde e como vem
- * de buildScene (spec/theme.json) e as teclas de decideInput (spec/input.json).
- * Este componente só guarda estado de UI, executa comandos e desenha a cena.
+ * Renderizador web do player. Estado de controles e foco vem de reduceUi (spec/README.md#estado-da-ui),
+ * o que aparece de buildView e onde e como de buildScene. Este componente só guarda o estado,
+ * executa os efeitos (timer e comandos do player) e desenha a cena.
  */
 export function PlayerView({ player, config, bindKeys, onExit }: PlayerViewProps) {
   const snapshot = useSnapshot(player);
   const size = useSize();
-  const [controlsVisible, setControlsVisible] = useState(true);
-  const [focused, setFocused] = useState<string | null>(layout.initialFocus);
-  const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const latest = useRef({ snapshot, ui: null as UiReducerState | null });
+  latest.current.snapshot = snapshot;
+  const [init] = useState(() => initUi({ snapshot, config }));
+  const [ui, setUi] = useState<UiReducerState>(init.state);
+  latest.current.ui = ui;
 
-  // Estado mais recente para os callbacks de tecla e timers.
-  const live = useRef({ snapshot, controlsVisible });
-  live.current = { snapshot, controlsVisible };
-  const focusedRef = useRef<string | null>(layout.initialFocus);
-  const ctxNow = (): Context =>
-    uiContext({
-      snapshot: live.current.snapshot,
-      config,
-      controlsVisible: live.current.controlsVisible,
-      focused: focusedRef.current,
-    });
-
-  const grid: FocusGrid = useMemo(
-    () =>
-      createFocusGrid({
-        layout: layout.rows,
-        initial: layout.initialFocus,
-        isEnabled: (id) => {
-          const control = layout.controls[id];
-          const ctx = ctxNow();
-          return Boolean(
-            control && evaluate(control.visible, ctx) && evaluate(control.enabled, ctx),
+  function execute(effects: UiEffect[]) {
+    for (const effect of effects) {
+      switch (effect.type) {
+        case 'startTimer':
+          clearTimeout(timer.current);
+          timer.current = setTimeout(
+            () => dispatch({ type: 'timer', timer: effect.timer }),
+            effect.seconds * 1000,
           );
-        },
-      }),
-    [],
-  );
-
-  // Se o controle focado ficou indisponível (ex.: começou um anúncio), move o foco.
-  useEffect(() => {
-    setFocused(grid.ensureValid());
-  });
-  focusedRef.current = grid.current;
-
-  const scheduleHide = () => {
-    clearTimeout(hideTimer.current);
-    const seconds = Number(choose(layout.controlsVisibility.autoHideAfterSeconds, ctxNow()));
-    hideTimer.current = setTimeout(() => {
-      if (!evaluate(layout.controlsVisibility.forceVisibleWhen, ctxNow()))
-        setControlsVisible(false);
-    }, seconds * 1000);
-  };
-
-  const run = (commands: UiCommand[]) => {
-    for (const command of commands) {
-      switch (command.type) {
-        case 'showControls':
-          setControlsVisible(true);
-          scheduleHide();
           break;
-        case 'hideControls':
-          clearTimeout(hideTimer.current);
-          setControlsVisible(false);
+        case 'cancelTimer':
+          clearTimeout(timer.current);
           break;
         case 'togglePlay':
           void player.togglePlay();
@@ -102,52 +61,39 @@ export function PlayerView({ player, config, bindKeys, onExit }: PlayerViewProps
           player.pause();
           break;
         case 'seekBy':
-          player.seekBy(command.steps * config.seekStepSeconds);
+          player.seekBy(effect.seconds);
           break;
-        case 'moveFocus':
-          grid.move(command.direction);
-          setFocused(grid.current);
+        case 'seek':
+          player.seek(effect.seconds);
           break;
         case 'exit':
           onExit();
           break;
       }
     }
-  };
-  const runRef = useRef(run);
-  runRef.current = run;
+  }
 
-  useEffect(
-    () =>
-      bindKeys((key) =>
-        runRef.current(
-          decideInput({
-            key,
-            snapshot: live.current.snapshot,
-            config,
-            controlsVisible: live.current.controlsVisible,
-            focused: grid.current,
-          }),
-        ),
-      ),
-    [bindKeys, config, grid],
-  );
+  function dispatch(event: UiEvent) {
+    const current = latest.current;
+    if (!current.ui) return;
+    const result = reduceUi(current.ui, event, { snapshot: current.snapshot, config });
+    current.ui = result.state;
+    setUi(result.state);
+    execute(result.effects);
+  }
 
-  const ctx = uiContext({ snapshot, config, controlsVisible, focused });
-  const forceVisible = evaluate(layout.controlsVisibility.forceVisibleWhen, ctx);
+  // O snapshot mudou: a spec decide se os controles ficam fixos e se o foco ainda é válido.
+  useEffect(() => execute(init.effects), []);
+  useEffect(() => dispatch({ type: 'sync' }), [snapshot]);
+  useEffect(() => bindKeys((key) => dispatch({ type: 'key', key })), [bindKeys]);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
-  // Controles sempre visíveis quando a spec manda (ex.: pausado); senão, auto-esconder.
-  useEffect(() => {
-    if (forceVisible) setControlsVisible(true);
-    else scheduleHide();
-  }, [forceVisible]);
-
-  useEffect(() => () => clearTimeout(hideTimer.current), []);
-
-  const onFocus = (id: string) => {
-    if (grid.focus(id)) setFocused(id);
-  };
-  const view = buildView({ snapshot, config, controlsVisible, focused });
+  const view = buildView({
+    snapshot,
+    config,
+    controlsVisible: ui.controlsVisible,
+    focused: ui.focused,
+  });
   const scale = size.height / theme.reference.height;
   const items = scale > 0 ? buildScene({ view, config, width: size.width / scale }) : [];
 
@@ -156,24 +102,18 @@ export function PlayerView({ player, config, bindKeys, onExit }: PlayerViewProps
     <div
       ref={size.ref}
       class={`pl-overlay${view.controls ? ' pl-overlay--controls' : ''}`}
-      onMouseMove={() => run([{ type: 'showControls' }])}
+      onMouseMove={() => dispatch({ type: 'reveal' })}
       onClick={(event) => {
         // Toque/clique na área livre (fora dos controles) revela os controles.
-        if (event.target === event.currentTarget) run([{ type: 'showControls' }]);
+        if (event.target === event.currentTarget) dispatch({ type: 'reveal' });
       }}
     >
       <Scene
         items={items}
         scale={scale}
-        onActivate={(id) => {
-          onFocus(id);
-          run([{ type: 'showControls' }, ...activateControl(id, ctx)]);
-        }}
-        onFocus={onFocus}
-        onSeek={(fraction) => {
-          run([{ type: 'showControls' }]);
-          if (snapshot.duration > 0) player.seek(fraction * snapshot.duration);
-        }}
+        onActivate={(id) => dispatch({ type: 'activate', id })}
+        onFocus={(id) => dispatch({ type: 'focus', id })}
+        onSeek={(fraction) => dispatch({ type: 'seekTo', fraction })}
       />
     </div>
   );

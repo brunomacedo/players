@@ -36,9 +36,9 @@ apps/web · tizen · webos (shells finos)
      ├── @players/renderer-web  desenha a lista de desenho (buildScene) com Preact
      ├── @players/core ───── executa spec/state-machine.json, timers, plugins
      ├── engine-* (lazy) ─── Shaka, hls.js, Bitmovin, AVPlay
-     ├── @players/navigation  spec/keys.json + algoritmo da grade de foco
+     ├── @players/navigation  spec/keys.json (teclas do DOM)
      ├── @players/config ─── zod espelhando spec/config.schema.json
-     └── @players/spec ───── interpretador: condições, estados, entrada, view e cena
+     └── @players/spec ───── interpretador: condições, estados, entrada, foco, estado da UI, view e cena
 ```
 
 Fluxo (unidirecional):

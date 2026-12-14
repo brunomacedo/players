@@ -1,8 +1,7 @@
-import type { Direction } from '@players/spec';
-
-export type { Direction };
+import type { Direction } from './types';
 
 /**
+ * Grade de foco (spec/README.md#grade-de-foco, spec/conformance/focus.json).
  * Layout de foco declarativo: linhas de ids, de cima para baixo (spec/layout.json#rows).
  * Ex.: [['seekbar'], ['playPause', 'rewind', 'forward']]
  * Como o layout do player é fixo, a navegação é uma grade previsível em todas as plataformas.

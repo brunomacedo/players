@@ -18,14 +18,19 @@ import {
   decideInput,
   type Effect,
   icons,
+  initUi,
   layout,
   type NavKey,
+  reduceUi,
   SCENE_KINDS,
   type SceneItem,
   type SpecEvent,
   type SpecSnapshot,
   selectKeySystem,
   stateMachine,
+  type UiEffect,
+  type UiEvent,
+  type UiReducerState,
 } from '@players/spec';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
@@ -105,6 +110,48 @@ describe('conformance: focus', () => {
     });
     expect(c.moves.map((m) => grid.move(m))).toEqual(c.expect);
     if (c.expectCurrent) expect(grid.current).toBe(c.expectCurrent);
+  });
+});
+
+interface UiReducerFile {
+  base: { snapshot: Partial<SpecSnapshot>; state: UiReducerState };
+  cases: Array<{
+    name: string;
+    given?: {
+      init?: boolean;
+      snapshot?: Partial<SpecSnapshot>;
+      state?: Partial<UiReducerState>;
+      config?: unknown;
+    };
+    steps: Array<{ snapshot?: Partial<SpecSnapshot>; event: UiEvent }>;
+    expect: { state?: Partial<UiReducerState>; effects?: UiEffect[] };
+  }>;
+}
+
+describe('conformance: ui-reducer', () => {
+  const { base, cases } = read<UiReducerFile>('conformance/ui-reducer.json');
+  it.each(cases.map((c) => [c.name, c] as const))('%s', (_name, c) => {
+    const config = parsePlayerConfig(c.given?.config ?? {});
+    let snapshot: SpecSnapshot = {
+      ...stateMachine.initial,
+      ...base.snapshot,
+      ...c.given?.snapshot,
+    };
+    const effects: UiEffect[] = [];
+    let state: UiReducerState = { ...base.state, ...c.given?.state };
+    if (c.given?.init) {
+      const result = initUi({ snapshot, config });
+      state = result.state;
+      effects.push(...result.effects);
+    }
+    for (const step of c.steps) {
+      snapshot = { ...snapshot, ...step.snapshot };
+      const result = reduceUi(state, step.event, { snapshot, config });
+      state = result.state;
+      effects.push(...result.effects);
+    }
+    if (c.expect.state) expect(state).toMatchObject(c.expect.state);
+    if (c.expect.effects) expect(effects).toEqual(c.expect.effects);
   });
 });
 
@@ -258,6 +305,7 @@ describe('conformance: arquivos de conformidade', () => {
       'keys.json',
       'reducer.json',
       'scene.json',
+      'ui-reducer.json',
       'ui.json',
     ]);
   });
