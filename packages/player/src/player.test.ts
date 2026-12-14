@@ -4,6 +4,9 @@ import { createPlayer, VERSION } from './index';
 
 describe('createPlayer', () => {
   it('monta vídeo, UI e toca com a engine informada', async () => {
+    // jsdom não faz layout: simula um player de 1280x720.
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1280);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(720);
     const container = document.createElement('div');
     document.body.appendChild(container);
     const engine = createFakeEngine();
@@ -21,7 +24,10 @@ describe('createPlayer', () => {
       ageRating: { rating: '14' },
     });
     await vi.waitFor(() => {
-      expect(container.querySelector('.pl-age-rating__badge')?.textContent).toBe('14');
+      const rating = container.querySelector<HTMLElement>('[data-pl-id="ageRating.rating"]');
+      expect(rating?.textContent).toBe('14');
+      // Posição da lista de desenho escalada: x 64 * (720 / 1080).
+      expect(Number.parseFloat(rating?.style.left ?? '')).toBeCloseTo((64 * 720) / 1080, 3);
       expect(
         container.querySelector('[data-nav-id="playPause"]')?.classList.contains('is-focused'),
       ).toBe(true);
@@ -33,6 +39,7 @@ describe('createPlayer', () => {
 
     await instance.destroy();
     expect(container.querySelector('video')).toBeNull();
+    vi.restoreAllMocks();
   });
 
   it('expõe a versão do pacote', () => {

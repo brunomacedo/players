@@ -114,13 +114,26 @@ export interface LayoutSpec {
     forceVisibleWhen: Condition;
     autoHideAfterSeconds: ValueSpec;
   };
-  overlays: Array<{ id: string; region: string; visible: Condition }>;
+  overlays: Array<{
+    id: string;
+    region: string;
+    visible: Condition;
+    descriptorsSeparator?: string;
+    textWhenNoDescriptors?: string;
+  }>;
+}
+
+export interface IconsSpec {
+  viewBox: number;
+  paths: Record<string, string>;
 }
 
 export interface ThemeSpec {
   reference: { width: number; height: number };
+  fonts: { family: string; regular: string; bold: string };
   sizes: Record<string, number>;
   durationsMs: Record<string, number>;
+  opacity: Record<string, number>;
   colors: Record<string, string>;
 }
 

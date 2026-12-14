@@ -21,7 +21,13 @@ jobs:
       - run: pnpm test
       - run: pnpm build:tv
       - run: pnpm exec playwright install --with-deps chromium
-      - run: node --test apps/web/e2e/preview.e2e.mjs apps/web/e2e/contract.e2e.mjs
+      - run: node --test apps/web/e2e/preview.e2e.mjs apps/web/e2e/contract.e2e.mjs apps/web/e2e/ui.e2e.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web-ui-prints
+          path: apps/web/e2e/out/
+          if-no-files-found: ignore
 
   android:
     runs-on: ubuntu-latest
@@ -60,7 +66,33 @@ jobs:
           arch: x86_64
           disable-animations: true
           working-directory: sdks/android
-          # Contrato de engine e, depois, o mesmo `pnpm android:run` que roda na máquina do dev.
+          # Contrato de engine + paridade de UI (UiParityTest), prints de paridade e, depois,
+          # o mesmo `pnpm android:run` que roda na máquina do dev.
           script: |
-            ./gradlew :player:connectedDebugAndroidTest --console=plain
+            ./gradlew :player:connectedDebugAndroidTest --console=plain || (bash ../../scripts/android-ui-prints.sh; exit 1)
+            bash ../../scripts/android-ui-prints.sh
             bash ../../scripts/android-run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-ui-prints
+          path: sdks/android/build/ui-prints/
+          if-no-files-found: ignore
+
+  # Prints de paridade lado a lado (web | Android) para revisão humana, com a diferença por caso.
+  # A posição e o tamanho de cada item já são conferidos nos dois SDKs (ui.e2e.mjs e UiParityTest).
+  parity-sheet:
+    needs: [check, android-contract]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: prints
+      - run: pip install pillow==11.3.0
+      - run: python3 scripts/parity-sheet.py prints/web-ui-prints prints/android-ui-prints parity
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parity-sheet
+          path: parity/

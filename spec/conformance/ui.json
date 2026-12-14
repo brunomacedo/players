@@ -1,0 +1,566 @@
+{
+  "description": "O que a tela mostra (overlays e controles), calculado da spec. Todo SDK roda: TS em packages/spec (view.ts) e Kotlin em sdks/android/spec (View.kt). Os renderizadores só desenham esta lista. snapshot é parcial sobre spec/state-machine.json#initial; content vira snapshot.content; config recebe os defaults.",
+  "cases": [
+    {
+      "name": "VOD pausado: barra de progresso e três botões, foco no play",
+      "snapshot": {
+        "state": "paused",
+        "hasStarted": true,
+        "currentTime": 15,
+        "duration": 60,
+        "live": false
+      },
+      "controlsVisible": true,
+      "focused": "playPause",
+      "expect": {
+        "overlays": [],
+        "controls": [
+          [
+            {
+              "id": "seekbar",
+              "kind": "seekbar",
+              "variant": "track",
+              "label": "Progresso",
+              "focused": false,
+              "progress": 0.25,
+              "current": "0:15",
+              "duration": "1:00"
+            }
+          ],
+          [
+            {
+              "id": "rewind",
+              "kind": "button",
+              "icon": "rewind",
+              "label": "Voltar",
+              "focused": false
+            },
+            {
+              "id": "playPause",
+              "kind": "button",
+              "icon": "play",
+              "label": "Reproduzir",
+              "focused": true
+            },
+            {
+              "id": "forward",
+              "kind": "button",
+              "icon": "forward",
+              "label": "Avançar",
+              "focused": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "tocando com selo: descritores separados por vírgula e ícone de pausa",
+      "snapshot": {
+        "state": "playing",
+        "hasStarted": true,
+        "currentTime": 15,
+        "duration": 60,
+        "live": false,
+        "ageRatingVisible": true
+      },
+      "content": {
+        "ageRating": {
+          "system": "BR",
+          "rating": "12",
+          "descriptors": ["Violência", "Drogas"]
+        }
+      },
+      "controlsVisible": true,
+      "focused": "forward",
+      "expect": {
+        "overlays": [
+          {
+            "id": "ageRating",
+            "rating": "12",
+            "color": "#F8C411",
+            "text": "Violência, Drogas",
+            "label": "Não recomendado para menores de 12 anos"
+          }
+        ],
+        "controls": [
+          [
+            {
+              "id": "seekbar",
+              "kind": "seekbar",
+              "variant": "track",
+              "label": "Progresso",
+              "focused": false,
+              "progress": 0.25,
+              "current": "0:15",
+              "duration": "1:00"
+            }
+          ],
+          [
+            {
+              "id": "rewind",
+              "kind": "button",
+              "icon": "rewind",
+              "label": "Voltar",
+              "focused": false
+            },
+            {
+              "id": "playPause",
+              "kind": "button",
+              "icon": "pause",
+              "label": "Pausar",
+              "focused": false
+            },
+            {
+              "id": "forward",
+              "kind": "button",
+              "icon": "forward",
+              "label": "Avançar",
+              "focused": true
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "selo sem descritores mostra o rótulo (Livre)",
+      "snapshot": {
+        "state": "playing",
+        "hasStarted": true,
+        "currentTime": 15,
+        "duration": 60,
+        "live": false,
+        "ageRatingVisible": true
+      },
+      "content": {
+        "ageRating": {
+          "system": "BR",
+          "rating": "L",
+          "descriptors": []
+        }
+      },
+      "controlsVisible": false,
+      "focused": "playPause",
+      "expect": {
+        "overlays": [
+          {
+            "id": "ageRating",
+            "rating": "L",
+            "color": "#0C9447",
+            "text": "Livre",
+            "label": "Livre"
+          }
+        ],
+        "controls": null
+      }
+    },
+    {
+      "name": "selo sem descritores mostra o rótulo com a idade",
+      "snapshot": {
+        "state": "playing",
+        "hasStarted": true,
+        "currentTime": 15,
+        "duration": 60,
+        "live": false,
+        "ageRatingVisible": true
+      },
+      "content": {
+        "ageRating": {
+          "system": "BR",
+          "rating": "14",
+          "descriptors": []
+        }
+      },
+      "controlsVisible": false,
+      "focused": "playPause",
+      "expect": {
+        "overlays": [
+          {
+            "id": "ageRating",
+            "rating": "14",
+            "color": "#E67824",
+            "text": "Não recomendado para menores de 14 anos",
+            "label": "Não recomendado para menores de 14 anos"
+          }
+        ],
+        "controls": null
+      }
+    },
+    {
+      "name": "ao vivo: selo AO VIVO no lugar da barra e sem voltar/avançar",
+      "snapshot": {
+        "state": "playing",
+        "hasStarted": true,
+        "currentTime": 15,
+        "duration": 0,
+        "live": true
+      },
+      "controlsVisible": true,
+      "focused": "playPause",
+      "expect": {
+        "overlays": [],
+        "controls": [
+          [
+            {
+              "id": "seekbar",
+              "kind": "seekbar",
+              "variant": "liveBadge",
+              "text": "AO VIVO"
+            }
+          ],
+          [
+            {
+              "id": "playPause",
+              "kind": "button",
+              "icon": "pause",
+              "label": "Pausar",
+              "focused": true
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "anúncio: rótulo de publicidade, sem barra nem voltar/avançar",
+      "snapshot": {
+        "state": "playing",
+        "hasStarted": true,
+        "currentTime": 15,
+        "duration": 60,
+        "live": false,
+        "adActive": true
+      },
+      "controlsVisible": true,
+      "focused": "playPause",
+      "expect": {
+        "overlays": [
+          {
+            "id": "adLabel",
+            "text": "Publicidade"
+          }
+        ],
+        "controls": [
+          [],
+          [
+            {
+              "id": "playPause",
+              "kind": "button",
+              "icon": "pause",
+              "label": "Pausar",
+              "focused": true
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "carregando: spinner",
+      "snapshot": {
+        "state": "loading"
+      },
+      "controlsVisible": true,
+      "focused": "playPause",
+      "expect": {
+        "overlays": [
+          {
+            "id": "spinner"
+          }
+        ],
+        "controls": [
+          [
+            {
+              "id": "seekbar",
+              "kind": "seekbar",
+              "variant": "track",
+              "label": "Progresso",
+              "focused": false,
+              "progress": 0,
+              "current": "0:00",
+              "duration": "0:00"
+            }
+          ],
+          [
+            {
+              "id": "playPause",
+              "kind": "button",
+              "icon": "play",
+              "label": "Reproduzir",
+              "focused": true
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "erro: mensagem com código e controles escondidos",
+      "snapshot": {
+        "state": "error",
+        "errorCode": "NETWORK"
+      },
+      "controlsVisible": true,
+      "focused": "playPause",
+      "expect": {
+        "overlays": [
+          {
+            "id": "error",
+            "text": "Não foi possível reproduzir este conteúdo.",
+            "code": "NETWORK"
+          }
+        ],
+        "controls": null
+      }
+    },
+    {
+      "name": "controles escondidos pelo auto-hide",
+      "snapshot": {
+        "state": "playing",
+        "hasStarted": true,
+        "currentTime": 15,
+        "duration": 60,
+        "live": false
+      },
+      "controlsVisible": false,
+      "focused": "playPause",
+      "expect": {
+        "overlays": [],
+        "controls": null
+      }
+    },
+    {
+      "name": "módulo de controles desligado",
+      "config": {
+        "modules": {
+          "controls": false
+        }
+      },
+      "snapshot": {
+        "state": "paused",
+        "hasStarted": true,
+        "currentTime": 15,
+        "duration": 60,
+        "live": false
+      },
+      "controlsVisible": true,
+      "focused": "playPause",
+      "expect": {
+        "overlays": [],
+        "controls": null
+      }
+    },
+    {
+      "name": "logo do cliente vem antes dos outros overlays",
+      "config": {
+        "theme": {
+          "logoUrl": "data:image/png;base64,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"
+        }
+      },
+      "snapshot": {
+        "state": "playing",
+        "hasStarted": true,
+        "currentTime": 15,
+        "duration": 60,
+        "live": false,
+        "ageRatingVisible": true
+      },
+      "content": {
+        "ageRating": {
+          "system": "BR",
+          "rating": "12",
+          "descriptors": ["Violência", "Drogas"]
+        }
+      },
+      "controlsVisible": false,
+      "focused": "playPause",
+      "expect": {
+        "overlays": [
+          {
+            "id": "logo",
+            "src": "data:image/png;base64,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"
+          },
+          {
+            "id": "ageRating",
+            "rating": "12",
+            "color": "#F8C411",
+            "text": "Violência, Drogas",
+            "label": "Não recomendado para menores de 12 anos"
+          }
+        ],
+        "controls": null
+      }
+    },
+    {
+      "name": "foco na barra de progresso",
+      "snapshot": {
+        "state": "paused",
+        "hasStarted": true,
+        "currentTime": 15,
+        "duration": 60,
+        "live": false
+      },
+      "controlsVisible": true,
+      "focused": "seekbar",
+      "expect": {
+        "overlays": [],
+        "controls": [
+          [
+            {
+              "id": "seekbar",
+              "kind": "seekbar",
+              "variant": "track",
+              "label": "Progresso",
+              "focused": true,
+              "progress": 0.25,
+              "current": "0:15",
+              "duration": "1:00"
+            }
+          ],
+          [
+            {
+              "id": "rewind",
+              "kind": "button",
+              "icon": "rewind",
+              "label": "Voltar",
+              "focused": false
+            },
+            {
+              "id": "playPause",
+              "kind": "button",
+              "icon": "play",
+              "label": "Reproduzir",
+              "focused": false
+            },
+            {
+              "id": "forward",
+              "kind": "button",
+              "icon": "forward",
+              "label": "Avançar",
+              "focused": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "textos em inglês",
+      "config": {
+        "locale": "en"
+      },
+      "snapshot": {
+        "state": "paused",
+        "hasStarted": true,
+        "currentTime": 15,
+        "duration": 60,
+        "live": false,
+        "ageRatingVisible": true
+      },
+      "content": {
+        "ageRating": {
+          "system": "BR",
+          "rating": "16",
+          "descriptors": []
+        }
+      },
+      "controlsVisible": true,
+      "focused": "playPause",
+      "expect": {
+        "overlays": [
+          {
+            "id": "ageRating",
+            "rating": "16",
+            "color": "#DB2827",
+            "text": "Not recommended for under 16",
+            "label": "Not recommended for under 16"
+          }
+        ],
+        "controls": [
+          [
+            {
+              "id": "seekbar",
+              "kind": "seekbar",
+              "variant": "track",
+              "label": "Progress",
+              "focused": false,
+              "progress": 0.25,
+              "current": "0:15",
+              "duration": "1:00"
+            }
+          ],
+          [
+            {
+              "id": "rewind",
+              "kind": "button",
+              "icon": "rewind",
+              "label": "Rewind",
+              "focused": false
+            },
+            {
+              "id": "playPause",
+              "kind": "button",
+              "icon": "play",
+              "label": "Play",
+              "focused": true
+            },
+            {
+              "id": "forward",
+              "kind": "button",
+              "icon": "forward",
+              "label": "Forward",
+              "focused": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "tempo com horas e progresso limitado a 1",
+      "snapshot": {
+        "state": "paused",
+        "hasStarted": true,
+        "currentTime": 3725,
+        "duration": 3600,
+        "live": false
+      },
+      "controlsVisible": true,
+      "focused": "playPause",
+      "expect": {
+        "overlays": [],
+        "controls": [
+          [
+            {
+              "id": "seekbar",
+              "kind": "seekbar",
+              "variant": "track",
+              "label": "Progresso",
+              "focused": false,
+              "progress": 1,
+              "current": "1:02:05",
+              "duration": "1:00:00"
+            }
+          ],
+          [
+            {
+              "id": "rewind",
+              "kind": "button",
+              "icon": "rewind",
+              "label": "Voltar",
+              "focused": false
+            },
+            {
+              "id": "playPause",
+              "kind": "button",
+              "icon": "play",
+              "label": "Reproduzir",
+              "focused": true
+            },
+            {
+              "id": "forward",
+              "kind": "button",
+              "icon": "forward",
+              "label": "Avançar",
+              "focused": false
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

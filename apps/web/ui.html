@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Players: galeria de paridade</title>
+    <style>
+      :root { color-scheme: dark; }
+      body { margin: 0; background: #111214; color: #f2f2f2; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+      main { max-width: 1240px; margin: 0 auto; padding: 12px; }
+      h1 { font-size: 22px; margin: 0 0 4px; }
+      p { margin: 0 0 14px; opacity: .75; }
+      figure { margin: 0 0 22px; }
+      figcaption { margin: 6px 0 0; opacity: .8; }
+      body.single main { max-width: none; padding: 0; }
+      body.single h1, body.single p { display: none; }
+      /* CSS global hostil de propósito: o player não pode herdar estilos da página que o hospeda. */
+      button { min-width: 60px; min-height: 44px; padding: 12px; border: 3px solid red; border-radius: 8px; font-size: 30px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Galeria de paridade</h1>
+      <p>Cada caso de spec/conformance/ui.json desenhado pelo SDK web. O SDK Android desenha os mesmos casos no emulador e a CI confere posição e tamanho de cada item nos dois.</p>
+      <div id="gallery"></div>
+    </main>
+    <script type="module" src="./src/ui-gallery.tsx"></script>
+  </body>
+</html>

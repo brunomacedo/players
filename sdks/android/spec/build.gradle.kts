@@ -27,7 +27,8 @@ sourceSets.main {
 }
 val copySpec by tasks.registering(Sync::class) {
     // Mídias de teste (fixtures) ficam fora do AAR: só os testes usam.
-    from(specDir) { exclude("conformance/**", "fixtures/**", "README.md") }
+    // Fontes (assets/) entram no AAR como assets Android pelo módulo :player.
+    from(specDir) { exclude("conformance/**", "fixtures/**", "assets/**", "README.md") }
     into(layout.buildDirectory.dir("generated/spec-resources/players-spec"))
 }
 tasks.processResources { dependsOn(copySpec) }
