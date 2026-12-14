@@ -4,7 +4,7 @@
 "@players/config": minor
 "@players/core": minor
 "@players/navigation": minor
-"@players/ui": minor
+"@players/renderer-web": minor
 "@players/player": minor
 ---
 

@@ -1,8 +1,8 @@
 {
-  "name": "@players/ui",
+  "name": "@players/renderer-web",
   "version": "0.1.0",
   "private": true,
-  "description": "UI única do player (Preact): layout fixo, tema por config e regras de entrada D-PAD centralizadas.",
+  "description": "Renderizador web (Preact) do player: desenha a lista de desenho da spec. Usado no web, Tizen e webOS. Sem regra de produto.",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",

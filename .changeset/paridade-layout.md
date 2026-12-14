@@ -1,7 +1,7 @@
 ---
 
 "@players/spec": minor
-"@players/ui": minor
+"@players/renderer-web": minor
 "@players/player": minor
 "@players/app-web": minor
 ---

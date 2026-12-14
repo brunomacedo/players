@@ -1,6 +1,6 @@
 ---
 
-"@players/ui": patch
+"@players/renderer-web": patch
 "@players/app-web": minor
 ---
 

@@ -1,4 +1,4 @@
-import '@players/ui/styles.css';
+import '@players/renderer-web/styles.css';
 import {
   type ContentConfigInput,
   createPlayer,

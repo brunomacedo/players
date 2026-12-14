@@ -16,7 +16,7 @@
     "@players/player": "workspace:*",
     "@players/plugin-analytics": "workspace:*",
     "@players/spec": "workspace:*",
-    "@players/ui": "workspace:*",
+    "@players/renderer-web": "workspace:*",
     "preact": "11.3.0"
   }
 }

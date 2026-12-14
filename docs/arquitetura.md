@@ -33,7 +33,7 @@ Por que não um core compilado único (Rust/C para todos)? Exigiria toolchains n
 apps/web · tizen · webos (shells finos)
           │ createPlayer(container, options)
    @players/player ── detecta plataforma, junta tudo
-     ├── @players/ui ─────── desenha a lista de desenho (buildScene) com Preact
+     ├── @players/renderer-web  desenha a lista de desenho (buildScene) com Preact
      ├── @players/core ───── executa spec/state-machine.json, timers, plugins
      ├── engine-* (lazy) ─── Shaka, hls.js, Bitmovin, AVPlay
      ├── @players/navigation  spec/keys.json + algoritmo da grade de foco

@@ -5,9 +5,9 @@
  *   e confere cada item contra a lista de desenho; o Android faz o mesmo no emulador).
  */
 import { parsePlayerConfig } from '@players/config';
+import { Scene } from '@players/renderer-web';
 import { buildScene, buildView, type SpecSnapshot, stateMachine, theme } from '@players/spec';
-import { Scene } from '@players/ui';
-import '@players/ui/styles.css';
+import '@players/renderer-web/styles.css';
 import { render } from 'preact';
 import sceneJson from '../../../spec/conformance/scene.json';
 import uiJson from '../../../spec/conformance/ui.json';

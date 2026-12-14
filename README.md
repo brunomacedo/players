@@ -24,7 +24,7 @@ Parâmetros do app de demonstração: `?engine=shaka|hlsjs`, `?content=vod-dash|
 ## Uso
 
 ```ts
-import '@players/ui/styles.css';
+import '@players/renderer-web/styles.css';
 import { createPlayer } from '@players/player';
 
 const { player } = await createPlayer(document.getElementById('player')!, {
