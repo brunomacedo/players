@@ -49,14 +49,14 @@ Fluxo (unidirecional):
 4. Teclas viram teclas lógicas (`spec/keys.json`), passam por `decideInput` (`spec/input.json`) e viram comandos.
 5. **Plugins** de fornecedor (ads, analytics) observam eventos e podem disparar `adBreakStart`/`adBreakEnd`.
 
-## SDK Android (planejado)
+## SDK Android (sdks/android)
 
-Kotlin, biblioteca Android (AAR):
+Kotlin, Gradle:
 
-- `spec` (JVM puro): o mesmo interpretador em Kotlin + runner de conformidade (roda na CI sem emulador).
-- `player`: Media3/ExoPlayer como engine (Widevine L1, decodificação nativa).
-- `ui`: Compose for TV, desenhando a partir de `spec/layout.json` e `spec/theme.json`.
-- A spec entra no AAR como asset na hora do build.
+- `:spec` (JVM puro): o mesmo interpretador em Kotlin, inclusive a validação de config lendo `spec/config.schema.json` direto, + runner de conformidade (roda na CI sem emulador).
+- `:player`: `Media3Engine` (ExoPlayer: decodificação nativa, Widevine L1), `PlayerController` (máquina de estados + timers) e `PlayerScreen` (Compose, desenhando a partir de `spec/layout.json` e `spec/theme.json`).
+- `:sample`: app de exemplo para Android TV / Google TV.
+- A spec entra no jar como recurso na hora do build.
 
 ## Módulos
 

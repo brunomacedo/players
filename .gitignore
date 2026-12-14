@@ -4,12 +4,6 @@ coverage/
 *.log
 .DS_Store
 .vite/
-# Android TV shell
-apps/androidtv/.gradle/
-apps/androidtv/build/
-apps/androidtv/app/build/
-apps/androidtv/app/src/main/assets/www/
-apps/androidtv/local.properties
 # Pacotes gerados pelos CLIs de TV
 *.wgt
 *.ipk

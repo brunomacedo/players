@@ -1,6 +1,7 @@
 // Copia o build web (apps/web/dist) para dentro de um shell de plataforma.
-// Uso: node scripts/package-shell.mjs <tizen|webos|androidtv>
-// O empacotamento final (.wgt, .ipk, .apk) é feito pelos CLIs oficiais; veja docs/plataformas.md.
+// Uso: node scripts/package-shell.mjs <tizen|webos>
+// O empacotamento final (.wgt, .ipk) é feito pelos CLIs oficiais; veja docs/plataformas.md.
+// Android não usa o build web: tem SDK nativo em sdks/android.
 import { cpSync, existsSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +13,6 @@ const webDist = join(root, 'apps/web/dist');
 const SHELLS = {
   tizen: { out: 'apps/tizen/dist', manifests: ['apps/tizen/config.xml', 'apps/tizen/icon.png'] },
   webos: { out: 'apps/webos/dist', manifests: ['apps/webos/appinfo.json', 'apps/webos/icon.png'] },
-  androidtv: { out: 'apps/androidtv/app/src/main/assets/www', manifests: [] },
 };
 
 const name = process.argv[2];
