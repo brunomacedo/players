@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PREMISSA: banner provisório. Troque por um PNG 320x180 com a marca do cliente. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#E50914" />
+    <size android:width="320dp" android:height="180dp" />
+</shape>

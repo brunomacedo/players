@@ -1,0 +1,20 @@
+{
+  "name": "@players/ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "UI única do player (Preact): layout fixo, tema por config e regras de entrada D-PAD centralizadas.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@players/config": "workspace:*",
+    "@players/core": "workspace:*",
+    "@players/navigation": "workspace:*",
+    "preact": "11.3.0"
+  }
+}

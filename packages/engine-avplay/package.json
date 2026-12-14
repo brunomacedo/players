@@ -1,0 +1,17 @@
+{
+  "name": "@players/engine-avplay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Adapter de engine para Samsung AVPlay, player nativo do Tizen (STUB: ainda não implementado).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@players/config": "workspace:*",
+    "@players/core": "workspace:*"
+  }
+}

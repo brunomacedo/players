@@ -1,0 +1,9 @@
+{
+  "name": "@players/app-webos",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shell LG webOS: manifesto + build web. Gere o .ipk com o webOS CLI (ares-package).",
+  "scripts": {
+    "package": "node ../../scripts/package-shell.mjs webos"
+  }
+}
