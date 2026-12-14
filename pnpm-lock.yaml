@@ -30,8 +30,6 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(jsdom@31.3.0)(vite@8.4.2(@types/node@26.6.12)(yaml@2.9.1))
 
-  apps/androidtv: {}
-
   apps/tizen: {}
 
   apps/web:

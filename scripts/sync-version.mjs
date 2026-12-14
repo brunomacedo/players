@@ -1,6 +1,6 @@
 // Propaga a versão única (lockstep) para tudo que não é package.json:
 // package.json da raiz, config.xml (Tizen) e appinfo.json (webOS).
-// O Android TV lê a versão da raiz direto no Gradle.
+// O SDK Android (sdks/android) lê a versão da raiz direto no Gradle.
 // Roda automaticamente em `pnpm version` (depois de `changeset version`).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

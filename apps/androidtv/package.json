@@ -1,9 +1,0 @@
-{
-  "name": "@players/app-androidtv",
-  "version": "0.1.0",
-  "private": true,
-  "description": "Shell Android TV / Google TV: WebView com o build web. Gere o APK com Gradle/Android Studio.",
-  "scripts": {
-    "package": "node ../../scripts/package-shell.mjs androidtv"
-  }
-}

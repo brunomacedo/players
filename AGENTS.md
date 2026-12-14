@@ -9,7 +9,7 @@ Player de vídeo produtizado (estilo Bitmovin) para vários clientes, com **SDKs
 - **`spec/`** (JSON, sem código) é a fonte da verdade: config, máquina de estados, layout, regras de D-PAD, tema, textos, classificação indicativa, teclas.
 - **`spec/conformance/`** são casos de teste que **todo SDK** roda. É o que garante comportamento idêntico entre linguagens.
 - **SDK web** (TypeScript, `packages/`): web, Samsung Tizen e LG webOS.
-- **SDK Android** (Kotlin, Media3, Compose for TV): Android TV / Google TV. Em construção.
+- **SDK Android** (Kotlin, Media3, Compose, `sdks/android`): Android TV / Google TV.
 
 Layout, navegação e regras são iguais em todas as plataformas e saem juntos na mesma versão.
 
@@ -38,7 +38,11 @@ packages/          SDK web (TypeScript):
   player/          Ponto de entrada: createPlayer(container, options). Junta tudo.
 apps/
   web/             App Vite. Seu dist/ é o MESMO bundle usado pelas TVs.
-  tizen/ webos/ androidtv/   Shells finos: só manifesto + cópia do build web.
+  tizen/ webos/    Shells finos: só manifesto + cópia do build web.
+sdks/android/      SDK Android (Kotlin, Gradle):
+  spec/            Interpretador Kotlin da spec + runner de conformidade (JVM puro).
+  player/          Media3Engine, PlayerController (core) e PlayerScreen (Compose).
+  sample/          App de exemplo para Android TV / Google TV.
 docs/              Arquitetura, config, D-PAD, plataformas, versionamento, anúncios, premissas.
 ```
 
@@ -54,7 +58,7 @@ tudo  <-  player  <-  apps/*
 - `packages/spec` só lê JSON e avalia regras: sem DOM, sem engine.
 - `core` e `navigation` **não** importam Preact nem tocam em DOM de UI.
 - Só `engine-*` importam bibliotecas de engine (shaka-player, hls.js...).
-- Shells (`apps/tizen|webos|androidtv`) **não têm regra de negócio**. Se você está escrevendo lógica num shell, ela pertence a um pacote.
+- Shells (`apps/tizen|webos`) e o `sample` Android **não têm regra de negócio**. Se você está escrevendo lógica num shell, ela pertence a um pacote.
 - Código específico de plataforma fica em `packages/player/src/platform.ts` (detecção, sair do app, registrar teclas) e `packages/navigation/src/keys.ts` (keyCodes).
 
 ## Onde mexer para...
@@ -78,6 +82,7 @@ tudo  <-  player  <-  apps/*
 - Nenhum valor de regra (estado, tecla, tamanho, texto, cor da classificação) escrito em código de SDK: leia da spec.
 - No SDK web, tipos de config vêm do zod (`z.infer`), que espelha `spec/config.schema.json`; a paridade é testada.
 - Pacotes internos exportam `src/index.ts` direto (sem build por pacote). Quem compila é o Vite do `apps/web`.
+- SDK Android: a spec entra no jar por uma task do Gradle; nunca copie arquivos da spec à mão. Config e conteúdo são JSON no mesmo formato da web.
 - Identificadores e código em inglês; documentação, mensagens de erro de config e textos da UI em pt-BR.
 - CSS precisa rodar em Chromium 63 (Tizen 5): **sem** flex `gap`, `inset`, `aspect-ratio`, container queries. Sem top-level await no app.
 - Toda regra nova vem com caso em `spec/conformance/`. Testes de SDK cobrem só o que é específico da plataforma.
@@ -93,6 +98,7 @@ pnpm format       # corrige formatação
 pnpm build        # build web (apps/web/dist)
 pnpm build:tv     # build web + copia para os shells de TV
 pnpm changeset    # registra a mudança para o próximo release
+pnpm android:test # conformidade no SDK Android (só precisa de JDK 17+)
 ```
 
 ## Definição de pronto

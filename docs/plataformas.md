@@ -1,9 +1,9 @@
 # Plataformas
 
-Todas usam o **mesmo** `apps/web/dist`. Os shells só adicionam manifesto e empacotamento.
+Web, Tizen e webOS usam o **mesmo** `apps/web/dist` (SDK web). Android usa o SDK nativo Kotlin. Todos seguem a mesma spec.
 
 ```bash
-pnpm build:tv   # build web + copia para apps/tizen/dist, apps/webos/dist e assets do Android
+pnpm build:tv   # build web + copia para apps/tizen/dist e apps/webos/dist
 ```
 
 ## Navegadores mínimos
@@ -26,12 +26,15 @@ pnpm build:tv   # build web + copia para apps/tizen/dist, apps/webos/dist e asse
 - Manifesto: `apps/webos/appinfo.json` (`disableBackHistoryAPI: true` é necessário para receber a tecla Voltar 461).
 - Empacotar: `ares-package apps/webos/dist` → `.ipk`. Instalar: `ares-install -d <tv> <arquivo>.ipk`.
 
-## Android TV / Google TV
+## Android TV / Google TV (SDK nativo)
 
-- Projeto Gradle em `apps/androidtv` (abra no Android Studio; o wrapper do Gradle é gerado por ele).
-- `MainActivity.kt` serve `assets/www` por `WebViewAssetLoader` (https, necessário para EME/módulos), libera Widevine e converte o Back em tecla `GoBack`.
-- `versionName`/`versionCode` são lidos do `package.json` da raiz.
-- Não é compilado na CI ainda.
+Não usa o build web. O SDK Kotlin em `sdks/android` interpreta a mesma spec:
+
+- `:spec` (JVM puro): interpretador + runner de `spec/conformance`. `pnpm android:test` roda sem Android SDK.
+- `:player`: `Media3Engine` (ExoPlayer, Widevine/PlayReady), `PlayerController` (máquina de estados + timers) e `PlayerScreen` (Compose).
+- `:sample`: app de exemplo (Leanback launcher).
+- Compilar o APK: abra `sdks/android` no Android Studio, ou `./gradlew :sample:assembleDebug` com o Android SDK instalado.
+- `versionName`/`versionCode` vêm do `package.json` da raiz.
 
 ## Mobile
 
